@@ -1,0 +1,894 @@
+<template>
+  <div class="page">
+    <!-- Start::Header -->
+    <header class="app-header no-print">
+      <nav class="main-header !h-[3.75rem]" aria-label="Global">
+        <div class="main-header-container ps-[0.725rem] pe-[1rem]">
+          <div class="header-content-left">
+            <!-- Start::header-element -->
+            <div class="header-element">
+              <div class="horizontal-logo">
+                <a href="/dashboard" class="header-logo">
+                  <img src="../../../public/assets/default/logo.png" alt="logo" class="desktop-logo">
+                </a>
+              </div>
+            </div>
+            <!-- End::header-element -->
+            <!-- Start::header-element -->
+            <div class="header-element md:px-[0.325rem] !items-center">
+              <a aria-label="Hide Sidebar"
+                class="sidemenu-toggle animated-arrow hor-toggle horizontal-navtoggle inline-flex items-center"
+                href="javascript:void(0);"><span></span></a>
+            </div>
+            <!-- End::header-element -->
+          </div>
+          <div class="header-content-right">
+            <div
+              class="header-element md:!px-[0.65rem] px-2 hs-dropdown !items-center ti-dropdown [--placement:bottom-left]">
+              <MyDropdown align="right" width="48">
+                <template #trigger>
+                  <div
+                    class="header-element md:!px-[0.65rem] px-2 hs-dropdown !items-center ti-dropdown [--placement:bottom-left]">
+                    <button id="dropdown-flag" type="button"
+                      class="hs-dropdown-toggle ti-dropdown-toggle !p-0 flex-shrink-0 !border-0 !rounded-full !shadow-none">
+                      <img src="../../../public/assets/images/flags/us_flag.jpg" alt="flag-img"
+                        class="h-[1.25rem] w-[1.25rem] rounded-full">
+                    </button>
+                  </div>
+                </template>
+
+                <template #content>
+                  <div class="box">
+                    <div class="ti-dropdown-divider divide-y divide-gray-200 dark:divide-white/10">
+                      <ul class="text-defaulttextcolor font-medium dark:text-[#8c9097] dark:text-white/50">
+                        <li>
+                          <a class="w-full ti-dropdown-item !text-[0.8125rem] !gap-x-0 !p-[0.65rem] !inline-flex"
+                            @click="changeLang('en')">English</a>
+                        </li>
+                        <li>
+                          <a class="w-full ti-dropdown-item !text-[0.8125rem] !gap-x-0 !p-[0.65rem] !inline-flex"
+                            @click="changeLang('bn')">বাংলা</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </template>
+              </MyDropdown>
+            </div>
+            <!-- light and dark theme -->
+            <div
+              class="header-element header-theme-mode hidden !items-center sm:block !py-[1rem] md:!px-[0.65rem] px-2">
+              <a aria-label="anchor" @click="toggleDarkMode"
+                class="flex hs-dark-mode group flex-shrink-0 justify-center items-center gap-2 rounded-full font-medium transition-all text-xs dark:bg-bgdark dark:hover:bg-black/20 dark:text-[#8c9097] dark:text-white/50 dark:hover:text-white dark:focus:ring-white/10 dark:focus:ring-offset-white/10"
+                href="javascript:void(0);">
+                <i v-if="isDark" class="bx bx-moon header-link-icon"></i>
+                <i v-if="!isDark" class="bx bx-sun header-link-icon"></i>
+              </a>
+            </div>
+            <!-- End light and dark theme -->
+
+            <!-- Fullscreen -->
+            <div class="header-element header-fullscreen py-[1rem] md:px-[0.65rem] px-2">
+              <a aria-label="anchor" @click="toggleFullscreen" href="javascript:void(0);"
+                class="inline-flex flex-shrink-0 justify-center items-center gap-2 !rounded-full font-medium dark:hover:bg-black/20 dark:text-[#8c9097] dark:text-white/50 dark:hover:text-white dark:focus:ring-white/10 dark:focus:ring-offset-white/10">
+                <i class="bx bx-fullscreen full-screen-open header-link-icon"></i>
+                <i class="bx bx-exit-fullscreen full-screen-close header-link-icon hidden"></i>
+              </a>
+            </div>
+            <!-- End Full screen -->
+
+            <!-- Header Profile -->
+            <div
+              class="header-element md:!px-[0.65rem] px-2 hs-dropdown !items-center ti-dropdown [--placement:bottom-left]">
+              <MyDropdown align="right" width="48">
+                <template #trigger>
+                  <div
+                    class="header-element md:!px-[0.65rem] px-2 hs-dropdown !items-center ti-dropdown [--placement:bottom-left]">
+                    <button id="dropdown-profile" type="button"
+                      class="hs-dropdown-toggle ti-dropdown-toggle !gap-2 !p-0 flex-shrink-0 sm:me-2 me-0 !rounded-full !shadow-none text-xs align-middle !border-0 !shadow-transparent">
+                      <img class="inline-block rounded-full ring-1 ring-gray-500/50 mr-1"
+                        :src="$page.props.auth.user.photo || '/assets/images/users/user_avata.png'" width="32"
+                        height="32" onerror="this.onerror=null;this.src='/assets/images/flags/us_flag.jpg';" />
+
+                    </button>
+                    <div class="md:block hidden dropdown-profile">
+                      <p class="font-semibold mb-0 leading-none text-[#536485] text-[0.813rem]">
+                        {{ $page.props.auth.user.name }}
+                      </p>
+                      <span class="opacity-[0.7] font-normal text-[#536485] block text-[0.6875rem]">Role</span>
+                    </div>
+                  </div>
+                </template>
+
+                <template #content>
+                  <div class="box">
+                    <div class="ti-dropdown-divider divide-y divide-gray-200 dark:divide-white/10">
+                      <ul class="text-defaulttextcolor font-medium dark:text-[#8c9097] dark:text-white/50">
+                        <li>
+                          <Link href="/profile"
+                            class="w-full ti-dropdown-item !text-[0.8125rem] !gap-x-0 !p-[0.65rem] !inline-flex">
+                          <i class="ti ti-user-circle text-[1.125rem] me-2 opacity-[0.7]"></i>{{ $t('profile') }}
+                          </Link>
+                        </li>
+                        <li>
+                          <a @click.prevent="logout"
+                            class="w-full ti-dropdown-item !text-[0.8125rem] !p-[0.65rem] !gap-x-0 !inline-flex">
+                            <i class="ti ti-logout text-[1.125rem] me-2 opacity-[0.7]"></i>
+                            {{ $t('logout') }}
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </template>
+              </MyDropdown>
+            </div>
+            <!-- End Header Profile -->
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <aside class="app-sidebar no-print" id="sidebar">
+      <!-- Start::main-sidebar-header -->
+      <div class="main-sidebar-header">
+        <a href="/dashboard" class="header-logo flex items-center">
+          <img src="../../../public/assets/default/logo.png" alt="logo" class="desktop-logo">
+          <span class="desktop-logo">SumonaPoultry</span>
+        </a>
+      </div>
+      <!-- End::main-sidebar-header -->
+
+      <!-- Start::main-sidebar -->
+      <div class="main-sidebar" id="sidebar-scroll">
+        <!-- Start::nav -->
+        <nav class="main-menu-container nav nav-pills flex-column sub-open">
+          <div class="slide-left" id="slide-left">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191" width="24" height="24" viewBox="0 0 24 24">
+              <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"></path>
+            </svg>
+          </div>
+          <ul class="main-menu main-menu-background">
+            <!-- Start::slide__category -->
+            <li class="slide__category"><span class="category-name">Main</span></li>
+            <!-- End::slide__category -->
+            <li class="slide">
+              <Link href="/dashboard" class="side-menu__item">
+              <i class="bx bx-store-alt side-menu__icon"></i>
+              <span class="side-menu__label">{{ $t('dashboard') }}</span>
+              </Link>
+            </li>
+            <!-- Start::slide__category -->
+            <li class="slide__category"><span class="category-name">Maps & Icons</span></li>
+            <!-- End::slide__category -->
+
+            <!-- Start::slide -->
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('basicSetup') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">Maps</a></li>
+                <li class="slide">
+                  <Link href="/currency" class="side-menu__item">{{ $t('currencySetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/dateformats" class="side-menu__item">{{ $t('dateformatSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/languages" class="side-menu__item">{{ $t('languageSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/timezones" class="side-menu__item">{{ $t('timezoneSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/company-setup" class="side-menu__item">{{ $t('companySetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/batches" class="side-menu__item">{{ $t('batchSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/manufacturers" class="side-menu__item">{{ $t('manufacturer') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/units" class="side-menu__item">{{ $t('unit') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/product-category" class="side-menu__item">{{ $t('productCategory') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/products" class="side-menu__item">{{ $t('product') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('party') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/party-types" class="side-menu__item">{{ $t('partyTypeSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/parties" class="side-menu__item">{{ $t('party') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/party-ledger" class="side-menu__item">{{ $t('partyLedger') }}</Link>
+                </li>
+              </ul>
+            </li>
+
+            <li class="slide has-sub" :class="{ open: isPurchaseOpen }">
+              <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isPurchaseOpen }">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('purchase') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/purchase_invoices" class="side-menu__item"  :class="{ active: isActive('/purchase_invoices') }">{{ $t('purchaseInvoice') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/purchase-returns" class="side-menu__item"  :class="{ active: isActive('/purchase-returns') }">{{ $t('purchaseReturn') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/due-payment" class="side-menu__item"  :class="{ active: isActive('/due-payment') }">{{ $t('duePayment') }}</Link>
+                </li>
+              </ul>
+            </li>
+
+            <li class="slide has-sub" :class="{ open: isSaleOpen }">
+              <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isSaleOpen }">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('sale') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/sale_invoices" class="side-menu__item" :class="{ active: isActive('/sale_invoices') }">
+                  {{ $t('saleInvoice') }}
+                  </Link>
+                </li>
+                <li class="slide">
+                  <Link href="/sale-returns" class="side-menu__item" :class="{ active: isActive('/sale-returns') }">
+                  {{ $t('saleReturn') }}
+                  </Link>
+                </li>
+                <li class="slide">
+                  <Link href="/due-collection" class="side-menu__item" :class="{ active: isActive('/due-collection') }">
+                  {{ $t('dueCollection') }}
+                  </Link>
+                </li>
+              </ul>
+            </li>
+
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('income') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/income-vouchers" class="side-menu__item">{{ $t('incomeVoucher') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/income-collection" class="side-menu__item">{{ $t('incomeVoucherCollection') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('expense') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/expense-voucher" class="side-menu__item">{{ $t('expenseVoucher') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/expense-payment" class="side-menu__item">{{ $t('expenseVoucherPayment') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/expense-report" class="side-menu__item">{{ $t('expenseReport') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('damage') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/damage" class="side-menu__item">{{ $t('damageRecord') }}</Link>
+                </li>
+              </ul>
+            </li>
+
+            <!-- End::slide -->
+
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('settings') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/roles" class="side-menu__item">{{ $t('manageRole') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/role-permissions" class="side-menu__item">{{ $t('assignPermission') }}</Link>
+                </li>
+                <li v-if="$page.props.auth.user.connection == 'master'" class="slide">
+                  <Link href="/modules" class="side-menu__item">{{ $t('ModuleSetup') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/print-setup" class="side-menu__item">{{ $t('printSetup') }}</Link>
+                </li>
+              </ul>
+            </li>
+
+            <li class="slide">
+              <Link v-if="can('user-view')" href="/users" class="side-menu__item">
+              <i class="bx bx-store-alt side-menu__icon"></i>
+              <span class="side-menu__label">{{ $t('user') }}</span>
+              </Link>
+            </li>
+
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('account') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('account') }}</a></li>
+                <li class="slide">
+                  <Link href="/ac-heads" class="side-menu__item">{{ $t('head') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/ac-cash-account" class="side-menu__item">{{ $t('cashAccount') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/ac-cash-book" class="side-menu__item">{{ $t('cashBook') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/banks" class="side-menu__item">{{ $t('bank') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/bank-accounts" class="side-menu__item">{{ $t('bankAccount') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/bank-books" class="side-menu__item">{{ $t('bankBook') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/transaction" class="side-menu__item">{{ $t('transactionReport') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/journal" class="side-menu__item">{{ $t('j') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/trial" class="side-menu__item">{{ $t('trialBalance') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/cash-flow" class="side-menu__item">Cash Flow</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/profit-loss-statement" class="side-menu__item">Profit Loss Statement</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/balance-sheet" class="side-menu__item">Balance Sheet </Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('shade') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide">
+                  <Link href="/shades" class="side-menu__item">{{ $t('shade') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/shade-equipments" class="side-menu__item">{{ $t('shadeEquipment') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/field_officers" class="side-menu__item">{{ $t('fieldOfficer') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('hr') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('hr') }}</a></li>
+                <li class="slide">
+                  <Link href="/hr/employees" class="side-menu__item">{{ $t('employee') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/designations" class="side-menu__item">{{ $t('designation') }}</Link>
+                </li>
+                <!--<li class="slide">
+                  <Link href="/salary_setup/designation_wise" class="side-menu__item">Designation Salary Setup</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/salary_setup/employee_extra_benefit" class="side-menu__item">Employe Benefit</Link>
+                </li>-->
+                <li v-if="can('salary-advance-add')" class="slide">
+                  <Link href="/salary_setup/pay_advance" class="side-menu__item">{{ $t('salaryAdvance') }}</Link>
+                </li>
+                <li v-if="can('salary-monthly-add')" class="slide">
+                  <Link href="/salary_setup/monthly" class="side-menu__item">{{ $t('salaryMonthly') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/transportation-cost-setup" class="side-menu__item">{{ $t('transportationCostSetup') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('attendance') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('attendance') }}</a></li>
+                <li class="slide">
+                  <Link href="/attendence-types" class="side-menu__item">{{ $t('attendenceType') }}</Link>
+                </li>
+                <li class="slide">
+
+                  <Link href="/employee-daily-attendences" class="side-menu__item">{{ $t('employeeDailyAttendence') }}
+                  </Link>
+
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('store') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('store') }}</a></li>
+                <li class="slide">
+                  <Link href="/stores" class="side-menu__item">{{ $t('store') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/store-logs" class="side-menu__item">{{ $t('storeLog') }}</Link>
+                </li>
+
+                <li class="slide">
+                  <Link href="/shade-store" class="side-menu__item">{{ $t('shadeStore') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/shade-store-log" class="side-menu__item">{{ $t('shadeStoreLog') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('investment') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('investment') }}</a></li>
+                <li class="slide">
+                  <Link href="/investments" class="side-menu__item">{{ $t('investment') }} </Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('fixedAsset') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('fixedAsset') }}</a></li>
+                <li class="slide">
+                  <Link href="/fixed-asset-types" class="side-menu__item">{{ $t('fixedAssetType') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/fixed-assets" class="side-menu__item">{{ $t('fixedAssetInvoice') }}</Link>
+                </li>
+                <li class="slide">
+
+                  <Link href="/fixed-asset-list" class="side-menu__item">{{ $t('fixedAssetList') }}</Link>
+
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('loan') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('loan') }}</a></li>
+                <li class="slide">
+                  <Link href="/loans" class="side-menu__item">{{ $t('loan') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/loan-payments" class="side-menu__item">{{ $t('loanPayment') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('dailyReport') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('medicine') }}</a></li>
+                <li class="slide">
+                  <Link href="/medicine-reports" class="side-menu__item">{{ $t('medicineReport') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/feed-report-parameters" class="side-menu__item">{{ $t('feedReportParameter') }} </Link>
+                </li>
+                <li class="slide">
+                  <Link href="/feed-reports" class="side-menu__item">{{ $t('feedReportCollection') }} </Link>
+                </li>
+                <li class="slide">
+                  <Link href="/feed-combine-reports" class="side-menu__item">{{ $t('feedReport') }} </Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('report') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('stock') }}</a></li>
+                <li class="slide">
+                  <Link href="/stock-reports" class="side-menu__item">{{ $t('stockReport') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/batch-costing-sheet" class="side-menu__item">{{ $t('batchCostingSheet') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/gross-profit" class="side-menu__item">{{ $t('grossProfit') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/day-book" class="side-menu__item">{{ $t('dayBook') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/cbf-report" class="side-menu__item">{{ $t('cbfReport') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/custom-report" class="side-menu__item">{{ $t('customReport') }}</Link>
+                </li>
+              </ul>
+            </li>
+            <li class="slide has-sub">
+              <a href="javascript:void(0);" class="side-menu__item">
+                <i class="bx bx-map side-menu__icon"></i>
+                <span class="side-menu__label">{{ $t('harvest') }}</span>
+                <i class="fe fe-chevron-right side-menu__angle"></i>
+              </a>
+              <ul class="slide-menu child1">
+                <li class="slide side-menu__label1"><a href="javascript:void(0)">{{ $t('harvest') }}</a></li>
+                <li class="slide">
+                  <Link href="/egg-collections" class="side-menu__item">{{ $t('eggCollection') }}</Link>
+                </li>
+                <li class="slide">
+                  <Link href="/egg-sales" class="side-menu__item">{{ $t('harvestProductSales') }}</Link>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <div class="slide-right" id="slide-right">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191" width="24" height="24" viewBox="0 0 24 24">
+              <path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"></path>
+            </svg>
+          </div>
+        </nav>
+        <!-- End::nav -->
+      </div>
+      <!-- End::main-sidebar -->
+    </aside>
+    <!-- End::app-sidebar -->
+
+    <div class="content main-index">
+      <!-- Start::main-content -->
+      <div class="main-content">
+        <slot></slot>
+      </div>
+      <!-- end::main-content -->
+    </div>
+
+    <!-- Footer Start -->
+    <footer
+      class="no-print footer mt-auto xl:ps-[15rem] font-normal font-inter bg-white text-defaultsize leading-normal text-[0.813] shadow-[0_0_0.4rem_rgba(0,0,0,0.1)] dark:bg-bodybg py-4 text-center">
+      <div class="container">
+        <span class="text-gray dark:text-defaulttextcolor/50"> Copyright © <span id="year"></span>
+          <a href="https://itlab.solutions/" target="_blank"
+            class="text-defaulttextcolor font-semibold dark:text-defaulttextcolor"> IT Lab Solutions Ltd.</a>
+          All rights reserved
+        </span>
+      </div>
+    </footer>
+    <!-- Footer End -->
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, computed } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import MyDropdown from '../Components/MyDropdown.vue';
+import { useI18n } from 'vue-i18n';
+import $ from 'jquery';
+import MenuManager from '../../../public/assets/js/defaultmenu.js';
+
+
+
+const page = usePage()
+const permissions = page.props.appSettings.permissions
+const can = (perm) => permissions?.includes(perm)
+
+// helper to check if current URL matches path
+const isActive = (path) => page.url.startsWith(path)
+
+// Purchase
+const isPurchaseOpen = computed(() =>
+  isActive('/purchase_invoices') ||
+  isActive('/purchase-returns') ||
+  isActive('/due-payment')
+)
+
+// Sale
+const isSaleOpen = computed(() =>
+  isActive('/sale_invoices') ||
+  isActive('/sale-returns') ||
+  isActive('/due-collection')
+)
+
+// Basic Setup
+const isBasicSetupOpen = computed(() =>
+  isActive('/currency') ||
+  isActive('/dateformats') ||
+  isActive('/languages') ||
+  isActive('/timezones') ||
+  isActive('/company-setup') ||
+  isActive('/batches') ||
+  isActive('/manufacturers') ||
+  isActive('/units') ||
+  isActive('/product-category') ||
+  isActive('/products')
+)
+
+// Party
+const isPartyOpen = computed(() =>
+  isActive('/party-types') ||
+  isActive('/parties') ||
+  isActive('/party-ledger')
+)
+
+// Income
+const isIncomeOpen = computed(() =>
+  isActive('/income-vouchers') ||
+  isActive('/income-collection')
+)
+
+// Expense
+const isExpenseOpen = computed(() =>
+  isActive('/expense-voucher') ||
+  isActive('/expense-payment') ||
+  isActive('/expense-report')
+)
+
+// Damage
+const isDamageOpen = computed(() =>
+  isActive('/damage')
+)
+
+// Settings
+const isSettingsOpen = computed(() =>
+  isActive('/roles') ||
+  isActive('/role-permissions') ||
+  isActive('/modules') ||
+  isActive('/print-setup')
+)
+
+// Account
+const isAccountOpen = computed(() =>
+  isActive('/ac-heads') ||
+  isActive('/ac-cash-account') ||
+  isActive('/ac-cash-book') ||
+  isActive('/banks') ||
+  isActive('/bank-accounts') ||
+  isActive('/bank-books') ||
+  isActive('/transaction') ||
+  isActive('/journal') ||
+  isActive('/trial') ||
+  isActive('/cash-flow') ||
+  isActive('/profit-loss-statement') ||
+  isActive('/balance-sheet')
+)
+
+// Shade
+const isShadeOpen = computed(() =>
+  isActive('/shades') ||
+  isActive('/shade-equipments') ||
+  isActive('/field_officers')
+)
+
+// HR
+const isHrOpen = computed(() =>
+  isActive('/hr/employees') ||
+  isActive('/designations') ||
+  isActive('/salary_setup/pay_advance') ||
+  isActive('/salary_setup/monthly') ||
+  isActive('/transportation-cost-setup')
+)
+
+// Attendance
+const isAttendanceOpen = computed(() =>
+  isActive('/attendence-types') ||
+  isActive('/employee-daily-attendences')
+)
+
+// Store
+const isStoreOpen = computed(() =>
+  isActive('/stores') ||
+  isActive('/store-logs') ||
+  isActive('/shade-store') ||
+  isActive('/shade-store-log')
+)
+
+// Investment
+const isInvestmentOpen = computed(() =>
+  isActive('/investments')
+)
+
+// Fixed Asset
+const isFixedAssetOpen = computed(() =>
+  isActive('/fixed-asset-types') ||
+  isActive('/fixed-assets') ||
+  isActive('/fixed-asset-list')
+)
+
+// Loan
+const isLoanOpen = computed(() =>
+  isActive('/loans') ||
+  isActive('/loan-payments')
+)
+
+// Daily Report
+const isDailyReportOpen = computed(() =>
+  isActive('/medicine-reports') ||
+  isActive('/feed-report-parameters') ||
+  isActive('/feed-reports') ||
+  isActive('/feed-combine-reports')
+)
+
+// Report
+const isReportOpen = computed(() =>
+  isActive('/stock-reports') ||
+  isActive('/batch-costing-sheet') ||
+  isActive('/gross-profit') ||
+  isActive('/day-book') ||
+  isActive('/cbf-report') ||
+  isActive('/custom-report')
+)
+
+// Harvest
+const isHarvestOpen = computed(() =>
+  isActive('/egg-collections') ||
+  isActive('/egg-sales')
+)
+
+const { locale } = useI18n();
+
+function changeLang(lang) {
+  locale.value = lang;
+  localStorage.setItem('locale', lang);
+}
+
+function logout() {
+  router.post(route('logout'));
+}
+
+let menuManager = null;
+
+onMounted(() => {
+  menuManager = new MenuManager();
+  const html = document.documentElement;
+  if (!html.getAttribute('data-nav-layout')) {
+    html.setAttribute('data-nav-layout', 'vertical');
+  }
+  if (!html.getAttribute('data-nav-style')) {
+    html.setAttribute('data-nav-style', 'menu-click');
+  }
+});
+
+const isDark = ref(localStorage.getItem('layout-theme') === 'dark');
+
+function toggleDarkMode() {
+  isDark.value = !isDark.value;
+  const html = document.documentElement;
+
+  if (isDark.value) {
+    html.classList.add('dark');
+    html.setAttribute('data-menu-styles', 'dark');
+    localStorage.setItem('layout-theme', 'dark');
+    localStorage.setItem('ynexdarktheme', 'true');
+    localStorage.setItem('ynexMenu', 'dark');
+    localStorage.setItem('ynexHeader', 'dark');
+    localStorage.setItem('hs_theme', 'dark');
+  } else {
+    html.classList.remove('dark');
+    html.setAttribute('data-menu-styles', 'light');
+    localStorage.removeItem('layout-theme');
+    localStorage.removeItem('ynexdarktheme');
+    localStorage.setItem('ynexMenu', 'light');
+    localStorage.setItem('ynexHeader', 'light');
+    localStorage.setItem('hs_theme', 'light');
+  }
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+</script>
+
+<style scoped>
+.main-menu-background {
+  /* background-image: url('../../../public/assets/css/images/left_menu_bg.png'); path to your image */
+  /* background: #F2EEFC; */
+  /*background: #fff;*/
+  background-size: cover;
+  /* cover the entire area */
+  background-repeat: no-repeat;
+  /* prevent tiling */
+  background-position: center;
+  /* center the image */
+  list-style: none;
+  /* remove default bullets */
+}
+
+/* Reinforce no-print behavior for header, sidebar, and footer */
+@media print {
+
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+
+  .app-header,
+  .app-sidebar,
+  .footer {
+    display: none !important;
+  }
+
+  .main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+</style>

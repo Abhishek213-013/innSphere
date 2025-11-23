@@ -1,0 +1,1 @@
+import{a,r as s,d as t,o,h as r,A as c}from"./app-BcNqsvo2.js";const l={class:""},_={class:""},m={__name:"GuestLayout",setup(n){return a().url,s(localStorage.getItem("layout-theme")==="dark"),(e,p)=>(o(),t("div",l,[r("div",_,[c(e.$slots,"default")])]))}};export{m as _};

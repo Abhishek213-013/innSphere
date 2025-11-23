@@ -1,0 +1,133 @@
+<script setup>
+import { ref } from 'vue';
+import { Head } from '@inertiajs/vue3';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import axios from 'axios';
+import CustomLayout from '@/Layouts/CustomLayout.vue';
+
+const props = defineProps({
+  roles: Array,
+  permissions: Array,
+  rolePermissionsMap: Object,
+  flash: Object,
+});
+
+const updating = ref(false);
+
+const togglePermission = async (roleId, permissionId, currentValue) => {
+  try {
+    updating.value = true;
+    await axios.post('/role-permissions/update', {
+      role_id: roleId,
+      permission_id: permissionId,
+      value: !currentValue,
+    });
+    // Update local state
+    props.rolePermissionsMap[permissionId][roleId] = !currentValue;
+  } catch (error) {
+    alert('Failed to update permission');
+  } finally {
+    updating.value = false;
+  }
+};
+</script>
+
+<template>
+  <Head title="RolePermission" />
+  <CustomLayout>
+
+    <!-- Page Header -->
+    <div class="block justify-between page-header md:flex no-print">
+      <div>
+        <h3 class="!text-defaulttextcolor dark:!text-defaulttextcolor/70 dark:text-white dark:hover:text-white text-[1.125rem] font-semibold">
+          Role-Permission Management
+        </h3>
+      </div>
+      <ol class="flex items-center whitespace-nowrap min-w-0">
+        <li class="text-[0.813rem] ps-[0.5rem]">
+          <a class="flex items-center text-primary hover:text-primary dark:text-primary truncate" href="#">
+            Dashboard
+            <i class="ti flex-shrink-0 text-[#8c9097] dark:text-white/50 px-[0.5rem] overflow-visible">|</i>
+          </a>
+        </li>
+        <li class="text-[0.813rem] ps-[0.5rem]">
+          <a class="flex items-center text-primary hover:text-primary dark:text-primary truncate" href="#">
+            Role-Permissions
+          </a>
+        </li>
+      </ol>
+    </div>
+
+    <div class="box">
+      <!-- Box Header -->
+      <div class="box-header justify-between items-center no-print">
+        <div class="box-title text-lg font-semibold">Role-Permission Table</div>
+        <div class="prism-toggle flex gap-2">
+          <!-- optional action buttons -->
+          <!--<button @click.prevent="refreshTable" type="button" class="ti-btn py-2 px-3 ti-btn-info-full font-medium text-sm">
+            <i class="ti ti-refresh text-[0.8rem]"></i>
+          </button>-->
+        </div>
+      </div>
+
+      <!-- Box Body -->
+      <div class="box-body">
+        <div class="overflow-auto border rounded">
+          <table class="min-w-full border-collapse border border-gray-300 table-hover table-striped table-bordered">
+            <thead class="bg-primary/20 dark:bg-primary/20 dark:text-white">
+              <tr class="border-b border-defaultborder">
+                <th class=" ">Permission</th>
+                <th
+                  v-for="role in roles"
+                  :key="role.id"
+                  class="border border-gray-300 p-2 text-center"
+                >
+                  {{ role.name }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="permission in permissions"
+                :key="permission.id"
+                class="hover:bg-gray-50"
+              >
+                <td class="border border-gray-300 p-2 sticky left-0 bg-white z-10 whitespace-nowrap">
+                  {{ permission.name }}
+                </td>
+                <td
+                  v-for="role in roles"
+                  :key="role.id"
+                  class="border border-gray-300 p-2 text-center"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="rolePermissionsMap[permission.id][role.id]"
+                    :disabled="updating"
+                    @change="togglePermission(role.id, permission.id, rolePermissionsMap[permission.id][role.id])"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Box Footer -->
+      <div class="box-footer hidden border-t-0 no-print"></div>
+    </div>
+
+  </CustomLayout>
+</template>
+
+
+<style scoped>
+/* Optional: sticky first column */
+th.sticky,
+td.sticky {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 10;
+}
+</style>

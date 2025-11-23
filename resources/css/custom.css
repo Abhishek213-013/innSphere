@@ -1,0 +1,144 @@
+/* Custom styles for FilePond to display images in a grid */
+
+.filepond--item {
+    width: 150px;
+    height: 150px !important;
+    margin: 5px;
+}
+
+.filepond--item-panel {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.filepond--list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.filepond--credits {
+    display: none;
+}
+
+.filepond--root {
+    margin-bottom: 0 !important;
+}
+
+
+/* form required */
+
+.required:after {
+    content: "*";
+    position: relative;
+    font-size: inherit;
+    color: rgb(var(--danger));
+    padding-left: 0.25rem;
+    font-weight: 600;
+}
+
+
+/* file manager */
+
+.file-manager-container .file-folders-container,
+.file-manager-container .filemanager-file-details,
+.files-main-nav {
+    overflow: auto;
+}
+
+.file-manager-container .file-manager-navigation,
+.file-manager-container .file-manager-folders,
+.file-manager-container .selected-file-details {
+    height: calc(100vh - 7rem);
+}
+
+@media (min-width: 576px) {
+    .file-manager-container .file-manager-navigation {
+        width: 25rem !important;
+    }
+}
+
+
+/* form control */
+
+.form-control,
+.multiselect {
+    border-color: #e9edf6 !important;
+}
+
+
+/* _______________________________________________________________________________ */
+
+
+/* dark styles */
+
+
+/* form control */
+
+.form-control:is(.dark *),
+.multiselect:is(.dark *) {
+    border-color: #414346 !important;
+    background-color: #2b2e31 !important;
+}
+
+/* Dark Mode Styles */
+.dark .multiselect {
+  background-color: #1a1c1e !important;
+  color: #c3c3c4 !important;
+  border: 1px solid #333 !important; 
+}
+
+.dark .multiselect__placeholder {
+  color: #6c6c6c !important; /* Dimmed placeholder text */
+}
+
+.dark .multiselect__content {
+  background-color: #1a1c1e !important; 
+  color: #c3c3c4 !important; /* Dropdown text color */
+  border: 1px solid #333 !important; /* Dropdown border */
+}
+
+.dark .multiselect__option {
+  background-color: transparent !important; 
+  color: #bbec18 !important;
+}
+
+.dark .multiselect__option--selected {
+  background-color: rgb(132, 90, 223) !important; 
+  color: #fff !important; 
+}
+
+.dark .multiselect__tag {
+  background-color: rgb(132, 90, 223) !important; 
+  color: #fff !important;
+}
+
+.dark .multiselect__tag-icon {
+  color: #fff !important; 
+}
+
+.dark .multiselect__input {
+  color: #c3c3c4 !important;
+}
+
+.dark .multiselect__clear {
+  color: #c3c3c4 !important; 
+}
+.dark .multiselect-search{
+  background-color: #1A1C1E !important;
+}
+.dark .multiselect-option{
+  background-color: #1A1C1E !important;
+}
+.multiselect-option.is-selected{
+  background-color: #9c24e7 !important;
+}
+.dark .multiselect-option:hover{
+  color: #fff !important;
+}
+
+.justify-end,
+.text-end {
+    text-align: right !important;
+}

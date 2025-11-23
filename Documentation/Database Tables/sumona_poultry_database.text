@@ -1,0 +1,1382 @@
+// Ref: ecommerce.products.merchant_id > ecommerce.merchants.id // many-to-one
+// Ref: ecommerce.product_tags.id <> ecommerce.products.id // many-to-many
+// Ref: ecommerce.merchant_periods.(merchant_id, country_code) > ecommerce.merchants.(id, country_code) composite foreign key
+
+// ----------------------------------------------
+// ######### SUMONA POULTRY ###########
+
+// ======= START GENERAL AREA============
+Table action_logs{
+  log_id int(12) [pk, increment]
+  module_name varchar(255)
+  action_url varchar(255)
+  modify_by varchar(55)
+  modify_at datetime
+  modify_browser varchar(255)
+  modify_location varchar(255)
+  modify_data varchar(55) 
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12)
+  updated_by int(12)
+  status int(2) [note: "0=inactive | 1=active | 2=visited | 3 = ready to delete | 4 = deleted | 9=deleted"]
+}
+
+// ---Data source https://github.com/nuhil/bangladesh-geocode ----
+Table divisions{
+  id int(12) [pk, increment]
+  name varchar(127)
+  bn_name varchar(127)
+  url varchar(127)
+  note: "This data seed form https://github.com/nuhil/bangladesh-geocode"
+} 
+
+Table districts{
+  id int(12) [pk, increment]
+  division_id int(12) [ ref: > divisions.id ]
+  name varchar(127)
+  bn_name varchar(127)
+  url varchar(127)
+  note: "This data seed form https://github.com/nuhil/bangladesh-geocode"
+}
+
+Table upazilas{
+  id int(12) [pk, increment]
+  district_id int(12) [ ref: > districts.id ]
+  name varchar(127)
+  bn_name varchar(127)
+  url varchar(127)
+  note: "This data seed form https://github.com/nuhil/bangladesh-geocode"
+}
+
+Table unions{
+  id int(12) [pk, increment]
+  upazila_id int(12) [ ref: > upazilas.id ]
+  name varchar(127)
+  bn_name varchar(127)
+  url varchar(127)
+  note: "This data seed form https://github.com/nuhil/bangladesh-geocode"
+}
+
+Table image_urls{
+  img_url_id int(12) [pk, increment]
+  img_base_url varchar(127)
+  img_folder_url varchar(127)
+}
+
+Table images{
+  img_id int(12) [pk, increment]
+  img_url_id int(12) [ref: > image_urls.img_url_id]
+  img_name varchar(155)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table notes{
+  note_id int(12) [pk, increment]
+  note_info varchar(256)
+  created_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+// ======== END GENERAL AREA =======
+// ---------------------------------
+
+
+// ==== START ACCOUNTS SECTION ==============
+/* -----
+| Its need to show on tree folder view in interface.
+| Give option to add child on click on the head. 
+|
+*/
+Table ac_heads{
+  head_id int(12) [pk, increment]
+  parent_head_id int(12) [ref: > ac_heads.head_id]
+  accept_child int(1) [note: "1=yes | 0=No"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_cash_accounts{
+  cash_account_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  cash_account_title varchar(127) [note: "mani_cash, patty_cash, counter_cash"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_cash_books{
+  cash_book_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  cash_ac_id int(12) [ref: > ac_cash_accounts.cash_account_id]
+  cash_reference varchar(55)
+  cash_reference_id int(12)
+  cash_transaction_for varchar(55)
+  cash_transaction_for_id int(12) [ref: > partys.party_id]
+  cash_transaction_event varchar(55)
+  cash_transaction_event_id int(12)
+  cash_transaction_date datetime
+  cash_transaction_amount_in double
+  cash_transaction_amount_out double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_banks{
+  bank_id int(12) [pk, increment]
+  bank_name varchar(127) [note: "mani_cash, patty_cash, counter_cash"]
+  bank_head_office_address varchar(127)
+  bank_web_address varchar(127)
+  bank_swift_code varchar(55)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_bank_branchs{
+  bank_branch_id int(12) [pk, increment]
+  bank_id int(12) [ref: > ac_banks.bank_id]
+  branch_address varchar(127)
+  branch_swift_code carchar(55)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_bank_accounts{
+  bank_account_id int(12) [pk, increment]
+  branch_id int(12) [ref: > ac_bank_branchs.bank_branch_id]
+  bank_id int(12) [ref: > ac_banks.bank_id]
+  bank_account_title varchar(127)
+  bank_account_type int(2) [note: "Personal | company | current | savings | salary | MFS "]
+  bank_account_opening_date datetime
+  bank_account_opening_amount double()
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table ac_bank_books{
+  bank_book_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  bank_ac_id int(12) [ref: > ac_bank_accounts.bank_account_id]
+  bank_reference varchar(55)
+  bank_reference_id int(12)
+  bank_transaction_for varchar(55)
+  bank_transaction_for_id int(12) [ref: > partys.party_id]
+  bank_transaction_event varchar(55)
+  bank_transaction_event_id int(12)
+  bank_transaction_date datetime  
+  bank_transaction_type varchar(55) [note: "1=bank_transfer, 2=cheque, 3=deposit, 4=mfs"]
+  client_bank_id int(12) [ref: > ac_banks.bank_id]
+  client_cheque_no varchar(55)
+  client_cheque_date date
+  bank_cheque_action varchar(55) [note: "0=entry | 1=honored | 2=dishonored | 3=stoped | 4=cancelled"]
+  bank_cheque_action_date datetime
+  bank_transaction_number varchar(127) [note: "The transaction number is a referance number or bank provided transaction identification number"]
+  bank_transaction_amount_in double
+  bank_transaction_amount_out double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+
+Table ac_transactions{
+  transaction_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  cash_book_id int(12) [ref: > ac_cash_books.cash_book_id, note: "default NULL"]
+  bank_book_id int(12) [ref: > ac_bank_books.bank_book_id, note: "default NULL"]
+  transaction_reference varchar(55)
+  transaction_reference_id int(12)
+  transaction_for varchar(55)
+  transaction_for_id int(12) [ref: > partys.party_id]
+  transaction_event varchar(55)
+  transaction_event_id int(12)
+  transaction_date datetime
+  head_id int(12) [ref: > ac_heads.head_id]
+  transaction_amount_dr double
+  transaction_amount_cr double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+//========= END ACCOUNTS SECTION =================
+//------------------------------------------------
+
+
+
+// ======== START TABLE STRUCTURE ===========
+// ------------------------------------------
+Table users{
+  user_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  user_name varchar(255)
+  user_designation varchar(255)
+  user_roll varchar(55) 
+  user_nid varchar(55)
+  user_mobile varchar(55)
+  user_email varchar(255)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table companys{
+  company_id int(12) [pk, increment]
+  company_name varchar(255) 
+  company_moto varchar(255)
+  company_address varchar(255)  
+  company_mobile varchar(55)
+  company_email varchar(255)
+  company_owner_name varchar(255)
+  company_owner_id varchar(255)
+  compnay_reg_no varchar(255)
+  compnay_reg_date datetime
+  company_lasr_reg_data datetime
+  company_next_reg_renewal_date datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table branchs{
+  branch_id int(12) [pk, increment]
+  company_id int(12) [ref: > companys.company_id]
+  branch_name varchar(255)
+  branch_address varchar(255)
+  company_mobile varchar(55)
+  company_email varchar(255)
+  branch_manager varchar(255)
+  branch_manager_id varchar(255)
+  branch_reg_no varchar(255)
+  branch_start_date datetime
+  branch_lasr_reg_data datetime
+  branch_next_reg_renewal_date datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table party_types{
+  party_type_id int(12) [pk, increment]
+  party_type_title varchar(55) [note: "all are small letter word connected by [ _ ] ex: running_customer"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table partys{
+  party_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  user_id int(12) [ref: > users.user_id]
+  party_name varchar(255)
+  party_type_id int(12) [ref: > party_types.party_type_id]
+  party_mobile varchar(55)
+  party_email varchar(255)
+  party_present_address varchar(255)
+  party_present_ps int(12) [ref: > upazilas.id]
+  party_present_district int(12) [ref: > districts.id]
+  party_parmanent_address varchar(255)
+  party_parmanent_ps int(12) [ref: > upazilas.id]
+  party_parmanent_district int(12) [ref: > districts.id]
+  party_img_id int(12) [ref: > images.img_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table shades{
+  shade_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  khamari_id int(12) [ref: > partys.party_id]
+  shade_name varchar(155)
+    shade_area varchat(155)
+  shade_address varchar(227)
+  shade_upazila_id int(12) [ref: > upazilas.id]
+  shade_district_id int(12) [ref: > districts.id]
+  shade_width int(7) [note: "in feet"]
+  shade_length int(7) [note: "in feet"]
+  shade_height int(7) [note: "in feet"]
+  shade_capacity int(7) [note: "in feet"]
+  shade_condition varchar(127) [note: "Note about shade current condition. Like: Chicks batch is running, it over heating and need to update heating system"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "1=active | 0=inactive | 2=production running | 3=need to clean | 4=ready for new batch | 9=deleted"]
+}
+
+Table shade_equipments{
+  shade_equipment_id int(12) [pk, increment]
+  shade_equipment_number varchar(7)
+  shade_equipment_name varchar(127)
+  shade_equipment_add_date datetime
+  shade_equipment_warenty datetime
+  shade_equipment_gauranty datetime
+  shade_equipment_expirity_date datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: " 0=inactive | [default]1=active | 2=expire | 9=deleted"]
+}
+
+Table batchs{
+  batch_id int(12) [pk, increment]
+  shade_id int(12) [ref: > shades.shade_id]
+  batch_number varchar(55)
+  batch_title varchar(127)
+  batch_note varchar(256)
+  production_item_type varchar(55) [note: "broiler | layer "]
+  batch_standard_quantity int(7) [note: "How many chickes should be place"]
+  batch_start_date datetime
+  batch_end_date datetime(null)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive  | [default] 1=active | 2=ready for sale | 3=sold | 4=delivered and close batch | 9=deleted"]
+}
+
+
+// =========== START PRODUCT PURCHASE SECTION ===============
+// ----------------------------------------------------------
+
+Table manufacturers{
+  manuf_id int(12)
+  manuf_name varchar(127)
+  manuf_address varchar(127)
+  manuf_origin varchar(127)
+  manuf_phone varchar(27)
+  manuf_email varchar(55)
+  manuf_web_address varchar(127)
+  manuf_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table units{
+  unit_id int(12) [pk, increment]
+  unit_name varchar(55)
+  unit_note varchar(127)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table product_categorys{
+  product_category_id int(12)
+  product_category_name varchar(127)
+  product_category_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table products{
+  product_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  product_type_id int(12) [ref: > product_categorys.product_category_id]
+  product_manuf_id int(12) [ref: > manufacturers.manuf_id]
+  product_unit_id int(12) [ref: > manufacturers.manuf_id]
+  product_name varchar(127)
+  product_detail varchar(256)
+  product_weight double
+  product_color varchar
+  product_waranty int(1) [note: "0=no warenty | 1= have warenty"]
+  proudct_warnaty_duration varchar(55)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+/* ***************************************************************
+|| Purchase product Interface for purchase product from supplier
+|| 1-> Put manual purchase memo number and select the purchase invoice date [default today]
+|| 2-> Select supplyer 3-> show supplyer contact info and current balance
+|| 4-> Add product to item list as table view with editable quantity and price field, individual save button.
+|| 5-> Total amount 6-> purchase time payment with cash or bank. if select bank the put bank_ac show account info with balance
+|| 6-> Put the supplier bank account info
+|| 7-> If have available balance put the payment amount [Payment amount not more than the available balance]
+|| 8-> If cash, show the account balance. But this time user can put the amount more than available balance with warning toast
+|| 9-> Give discount, delivery charge and note if have any
+|| 10-> Affected Tables: [ purchase_invoices, purchase_invoice_items, stores, store_logs,
+||                   purchase_invoice_payments, ac_cash_books, ac_bank_books, ac_transactions]
+||
+*************************************************************** */
+
+Table purchase_invoices{
+  purchase_inv_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  supplier_id int(12) [ref: > partys.party_id, note: "party type must be supplier"]
+  purchase_chalan_number varchar(55)
+  purhcase_chalan_date datetime
+  purchase_inv_date datetime
+  purchase_inv_gross_amount double
+  purchase_inv_vat_amount double
+  purchase_inv_tax_amount double
+  purchase_inv_gst_amount double
+  purchase_inv_adjustment_up_amount float
+  purchase_inv_adjustment_down_amount float
+  purchase_inv_discount_percent float
+  purchase_inv_discount_amount float
+  purchase_inv_neet_amount double
+  purchase_paid_amount double
+  purchase_return_amount double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table purchase_invoice_items{
+  purchase_inv_item_id int(12) [pk, increment]
+  purchase_inv_id int(12) [ref: > purchase_invoices.purchase_inv_id]
+  product_id int(12) [ref: > products.product_id]
+  purchase_prduct_quantity int(10)
+  purchase_price float
+  product_mrp float
+  product_sale_price float
+  product_whole_sale_price float
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table purchase_invoice_payments{
+  purchase_inv_payment_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  purchase_inv_id int(12) [ref: > purchase_invoices.purchase_inv_id]
+    party_id int(12) [ref:< partys.party_id,note:"party type customer only"] 
+    cash_book_id int(12) [ref: > ac_cash_books.cash_book_id]
+    bank_book_id int(12) [ref: > ac_bank_books.bank_book_id]
+    collection_method int(1) [note: "1=cash | 2=bank | 3=mfs"]
+  purchase_inv_payment_date datetime
+  purchase_inv_payment_amount double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default]1=active | 9=deleted"]
+}
+
+Table stores{
+  store_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  product_id int(12) [ref: > products.product_id]
+  minimum_stock_quantity double
+  average_buy_price float
+  average_sale_price float
+  average_mrp float
+  average_whole_sale_price float
+  last_buy_price float
+  last_mrp float
+  last_sale_price float
+  last_whole_sale_price float  
+  stock_quantity double
+  updated_at timestamp
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table store_logs{
+  store_log_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  product_id int(12) [ref: > products.product_id]
+  store_log_reference varchar(55) 
+  store_log_reference_id int(12)  
+  store_log_event varchar(55) 
+  store_log_event_id int(12)
+  store_log_in_quantity double
+  store_log_out_quantity double
+  average_buy_price float
+  product_mrp float
+  sale_inv_item_price float
+  whole_sale_price float
+  shade_log_in_quantity double
+  shade_log_out_quantity double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | 1=delivered | [default] 2=received by shade | 9=deleted"]
+}
+
+Table shade_stores{
+  shade_store_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  batch_id int(12) [ref: > batchs.batch_id]
+  product_id int(12) [ref: > products.product_id]
+  shade_minimum_stock_quantity double
+  shade_average_buy_price float
+  shade_average_sale_price float
+  shade_average_mrp float
+  shade_average_whole_sale_price float
+  shade_last_buy_price float
+  shade_last_mrp float
+  shade_last_sale_price float
+  shade_last_whole_sale_price float  
+  shade_stock_quantity double
+  updated_at timestamp
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=inactive | [default] 1=active | 9=deleted"]
+}
+
+Table shade_store_logs{
+  shade_store_log_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  product_id int(12) [ref: > products.product_id]
+  product_type varchar(7) [note: "A,B,C,D,E,F"]
+  shade_store_log_reference varchar(55) 
+  store_log_reference_id int(12)  
+  shade_store_log_event varchar(55) 
+  shade_store_log_event_id int(12)
+  shade_average_buy_price float
+  shade_product_mrp float
+  shade_sale_inv_item_price float
+  shade_whole_sale_price float
+  shade_store_log_in_quantity double
+  shade_store_log_out_quantity double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | 1=delivered | [default] 2=received by shade | 9=deleted"]
+}
+
+// =========== END PRODUCT PURCHASE SECTION ===============
+// --------------------------------------------------------
+
+
+// =========== START PRODUCT SALE SECTION =================
+// --------------------------------------------------------
+
+/* ***************************************************************
+|| Sale Interface for create product sale
+|| Affected Tables: [ sale_invoices, sale_invoice_items, stores, store_log,
+||                    sale_invoice_payments, ac_cash_books, ac_bank_books, ac_transactions]
+***************************************************************-*/
+
+Table sale_invoices{
+  sale_inv_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  party_id int(12) [note: "only customer type party will allowed in sale"]
+  shade_id int(12) [ref: > shades.shade_id,  note: "If product for any shade or CBF customer it not be null"]
+  sale_inv_memo_no varchar(12) [note: "X manual memo or receipt number if have"]
+  sale_inv_quantity int(10)
+  sale_inv_date datetime
+  sale_inv_gross_amount double
+  sale_inv_discount_percent float
+  sale_inv_discount_amount float
+  slae_inv_vat_amount float
+  slae_inv_gst_amount float
+  sale_inv_adjustment_up_amount float
+  sale_inv_adjustment_down_amount float
+  sale_inv_neet_amount double
+  sale_inv_paid_amount double
+  sale_inv_return_amount double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=delivered | 9=deleted"]
+}
+
+Table sale_invoice_items{
+  slae_inv_item_id int(12) [pk, increment]
+  sale_inv_id int(12) [ref: > sale_invoices.sale_inv_id]
+  product_id int(12) [ref: > products.product_id]
+  product_unit int(12) [ref: > units.unit_id]
+  product_quantity double
+  sale_inv_item_price float
+  sale_inv_item_setup_discount float
+  sale_inv_item_sale_discount float
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=delivered | 9=deleted"]
+}
+
+/* ***************************************************************
+|| interface Sale invoice due collection
+|| payment collection interface will modal with following filed---
+|| 1-> Select customer 2-> show current due 3-> select payment method [cash/bank/mfs] 
+|| 4-> if select bank or MFS show hidden fields are: 
+||     [{bank type= General bank / MFS}, bank account, customer bank ac, cheque no, cheque approval date, transaction_number] 
+||     generally bank account all bank account for user branch, if select general bank on account 
+||     field only show general bank account, for MFS only show MFS account only.
+|| 5-> payment amount [Not zero] 6->payment note -> submit
+|| [note: affected tables: sale_invoice_payments, ac_cash_books, ac_bank_books, ac_transactions]
+|| *************************************************************** */ 
+
+Table sale_invoice_payments{
+  sale_inv_payment_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  sale_inv_id int(12) [ref: > sale_invoices.sale_inv_id]
+    party_id int(12) [ref:< partys.party_id,note:"party type customer only"] 
+  cash_book_id int(12) [ref: > ac_cash_books.cash_book_id]
+  bank_book_id int(12) [ref: > ac_bank_books.bank_book_id]
+  collection_method int(1) [note: "1=cash | 2=bank | 3=mfs"]
+  sale_payment_date datetime
+  sale_payment_amount double
+  note_id int(12) [ref: > notes.note_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+// =========== END PRODUCT SALE SECTION ===================
+// --------------------------------------------------------
+
+
+// =========== START PRODUCT RETURN, DAMAGE, TRANSFER SECTION =================
+// ----------------------------------------------------------------------------
+
+/****************************************************************
+|| 1-> Create a single interface for purchase_return, sale_return, damage_entry and transfer_records
+|| 2-> This interface is likely sale interface but initially it select the type of action
+|| 3-> if the type is purchase or sale return it gives the invoice select box. 
+|| 4-> On the right panel it shows the return invoice with a detailed item if it has any return before. 
+|| 5-> After invoice select show all items as table with quantity, returned,returnable, now return, amount in left panel.
+|| 6-> set the returnable amount with discount or adjustment 7-> submit.
+|| Affected tables: [purchase_returnsnstocks,purchase_return_items, ..., stocks_log,ac_cash_book, ac_bank_book,ac_transactions,note] 
+**************************************************************** */
+
+Table purchase_returns{
+  purchase_return_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  purchase_inv_id int(12) [ref:> purchase_invoices.purchase_inv_id]
+  party_id int(12) [ref: > partys.party_id, note: "party type supplyer only, if no party then use walking party_id"] 
+  purchase_return_date datetime
+  purchase_return_amount double
+  purchase_return_discount_amount float
+  note_id int(12)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table purchase_return_items{
+  purchase_return_item_id int(12) [pk, increment]
+  purchase_return_id int(12) [ref: > purchase_returns.purchase_return_id]
+  product_id int(12) [ref: > products.product_id]
+  purchase_return_product_quantity int(10)
+  purchase_return_product_price double
+  purchase_return_item_discount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table sale_returns{
+  sale_return_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  sale_inv_id int(12) [ref:> sale_invoices.sale_inv_id]
+  party_id int(12) [ref: > partys.party_id, note: "party type supplyer only"] 
+  sale_return_date datetime
+  sale_return_amount double
+  sale_return_discount_amount float
+  note_id int(12)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table sale_return_items{
+  sale_return_item_id int(12) [pk, increment]
+  sale_return_id int(12) [ref: > sale_returns.sale_return_id]
+  product_id int(12) [ref: > products.product_id]
+  sale_return_product_quantity int(10)
+  sale_return_product_price double
+  sale_return_item_discount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table damage_records{
+  damage_record_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  party_id int(12) [ref: > partys.party_id, note: "party type supplyer only"] 
+  damage_record_date datetime
+  damage_record_amount double
+  damage_record_discount_amount float
+  note_id int(12)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table damage_record_items{
+  damage_record_item_id int(12) [pk, increment]
+  damage_record_id int(12) [ref: > damage_records.damage_record_id]
+  damage_return_product_quantity int(10)
+  damage_return_product_price double
+  damage_return_item_discount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table transfer_records{
+  transfer_record_id int(12) [pk, increment]
+  branch_id int(12) [ref: > branchs.branch_id]
+  shade_id int(12) [ref: > shades.shade_id]
+  party_id int(12) [ref: > partys.party_id, note: "party type supplyer only"] 
+  transfer_record_date datetime
+  transfer_record_amount double
+  transfer_record_discount_amount float
+  note_id int(12)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table transfer_record_items{
+  transfer_record_item_id int(12) [pk, increment]
+  transfer_record_id int(12) [ref: > transfer_records.transfer_record_id]
+  transfer_return_product_quantity int(10)
+  transfer_return_product_price double
+  transfer_return_item_discount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+// =========== END PRODUCT RETURN, DAMAGE, TRANSFER SECTION ===================
+// ----------------------------------------------------------------------------
+
+
+// =========== START SHADE WISE FOOD, MEDICINE, VACCINATION REPORT BY MONITORING OFFICER SECTION ===============
+// -------------------------------------------------------------------------------------------------------------
+
+/***********************************
+|| 1-> Create batch with chicken type, chicken quantity, approximate duration,
+|| 2-> Batch wise parameter setup 
+|| 3-> Daily shade feed report collection form
+|| 4-> Daily shade medicine report collection form
+************************************/
+
+Table feed_reprot_parameters{
+  feed_param_id int(12) [pk, increment]
+  batch_id int(12) [ref:< batchs.batch_id]
+  feed_param_age int(7)
+  feed_param_standard_feed float
+  feed_param_standard_weight float
+  feed_param_work_schedule varchar(512)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table feed_reports{
+  feed_report_id int(12) [pk, increment]
+  batch_id int(12) [ref:< batchs.batch_id]
+  field_officer_id int(12) [ref:< users.user_id]
+  feed_report_consume float
+  feed_report_consume_actual float
+  feed_report_weight_actual float
+  feed_report_deth_count int(7)
+  feed_report_time datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table medicine_reports{
+  medicine_report_id int(12) [pk, increment]
+  batch_id int(12) [ref:< batchs.batch_id]
+  field_officer_id int(12) [ref:< users.user_id]
+  medicine_report_at_six_eleven_id int(12)
+  medicine_report_at_six_eleven_quantity float
+  medicine_report_at_twelve_four_id int(12)
+  medicine_report_at_twelve_four_quantity float
+  medicine_report_at_five_ten_id int(12)
+  medicine_report_at_five_ten_quantity float
+  medicine_report_with_food_id int(12)
+  medicine_report_with_food_quantity float
+  medicine_report_fided_by int(12) [note: "Who feed the medicine. Ex: Khamari id"]
+  medicine_report_time datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+/***********************************
+|| 1-> Daily egg collection form
+|| 2-> Daily egg colleciton report
+|| 3-> Egg sale interface
+|| 4-> Egg sale reports
+|| 5-> Egg sale approval interface
+************************************/
+Table egg_collections{
+  egg_collection_id int(12)
+  shade_id int(12) [ref:< shades.shade_id]
+  batch_id int(12) [ref:< batchs.batch_id]
+  field_officer_id int(12) [ref:< users.user_id]
+  egg_collection_date datetime
+  egg_type varchar(7) [note: "A,B,C,D,E,F"]
+  egg_collection_quantity int(7)
+  egg_collection_on_live_chicken int(7) [note: "How many chicken live in this stock"]
+  egg_collection_by int(12) [note: "Who collect the egg from shade. Ex: Khamari id"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table egg_sales{
+  egg_sale_id int(12) [pk, increment]
+  shade_id int(12) [ref:< shades.shade_id]
+  batch_id int(12) [ref:< batchs.batch_id]
+  party_id int(12) [ref:< partys.party_id]
+  egg_sale_date datetime
+  egg_type varchar(7) [note: "A,B,C,D,E,F"]
+  egg_sale_quantity int(7)
+  eg_sale_rate float
+  egg_sale_collection_amount double
+  egg_sale_by int(12) [note: "Who sale this"]
+  egg_sale_delivery_by int(12) [note: "Who deliver from shade this"]
+  egg_sale_delivery_quantity int(7)
+  egg_sale_delivery_date datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+/***********************************
+|| 1. interface SHADE DASHBOARD 
+************************************/
+// =========== END SHADE WISE FOOD, MEDICINE, VAXCINATION REPORT BY MONITORING OFFICER SECTION =================
+// -------------------------------------------------------------------------------------------------------------
+
+
+// =========== START ACCOUNTS SECTION =======================
+// ----------------------------------------------------------
+
+/*****************************
+|| interface SALE DUE COLLECTION
+|| Due collection is processed based on the customer's total outstanding balance. 
+|| This action affects only the customer's overall account and does not directly modify or settle individual sales invoices.
+|| affected tbl sale_invice_payments, cash_books, bank_books, transactions
+*****************************/
+
+/****************************
+|| interface PURCHASE DUE PAYMENT 
+|| Payments are made based on the agreement with the supplier, not on each purchase invoice.
+|| affected tbl purchase_invice_payments, cash_books, bank_books, transactions
+*****************************/
+
+//============= OTHER INCOME =================
+/**************
+|| tbl OTHER INCOME
+|| 1-> This is for general income like, selling some waste paper or anything, which is not directly related to our business income.
+|| 2-> Make an interface like https://demo.3smanager.com/Am_income_controller/incomeVoucherView
+|| 3-> Use only one head selection field with a searchable select box. This only preloaded with income heads only.
+|| 4-> Select party is optional, it no party found use running_income_party 
+|| 5-> Affected tables income_vouchers, income_voucher_payments, 
+***************/
+Table income_vouchers{
+  inc_vou_id int(12) [pk, increment]
+  party_id int(12) [ref:< partys.party_id]
+  head_id int(12) [ref:< ac_heads.head_id]
+  inc_voucher_date datetime
+  inc_voucehr_note varchar(512)
+  inc_voucerh_amount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table income_voucher_payments{
+  inc_vou_pay_id int(12) [pk, increment]
+  party_id int(12) [ref:< partys.party_id]
+  inc_vou_id int(12) [ref:< income_vouchers.inc_vou_id]
+  inc_vou_pay_date datetime
+  inc_vou_pay_note varchar(512)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+// ============= END OTHER INCOME ============
+// *******************************************
+
+//============= OTHER EXPENSE =================
+/**************
+|| tbl OTHER EXPECE
+|| 1-> This is for general expenses like, selling some waste paper or anything, which is not directly related to our business expenses.
+|| 2-> Make an interface like https://demo.3smanager.com/Am_expence_controller/expenceVoucherView
+|| 3-> Use only one head selection field with a searchable select box. This is only preloaded with expense heads only.
+|| 4-> Select party is optional, it no party found use running_expence_party 
+|| 5-> Affected tables expence_vouchers, expence_voucher_payments, 
+***************/
+
+Table expence_vouchers{
+  exp_vou_id int(12) [pk, increment]
+  party_id int(12) [ref:< partys.party_id]
+  head_id int(12) [ref:< ac_heads.head_id]
+  exp_voucher_date datetime
+  exp_voucehr_note varchar(512)
+  exp_voucerh_amount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table expence_voucher_payments{
+  exp_vou_pay_id int(12) [pk, increment]
+  party_id int(12) [ref:< partys.party_id]
+  exp_vou_id int(12) [ref:< expence_vouchers.exp_vou_id]
+  exp_vou_pay_date datetime
+  exp_vou_pay_note varchar(512)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+// ============= END OTHER INCOME ============
+// *******************************************
+
+//======== START DIRECT JOURNAL ENTRY ========
+/*********************************************
+|| 1. interface DIRECT JOURNAL ENTRY
+|| 2. select party required, head, purpose, Dr, Cr , Add more button
+|| 3. Show total at bottom Dr and Cr amount, If Dr and Cr is equal then submit possible only.
+|| 4. Need add more button for multiple record entry 
+|| 5. General note field for journal entry reason clarification
+|| 5. On submission create a direct entry invoice with printable receipt
+|| 6. Affected table ac_direct_journals, ac_direct_journal_items, cash_book, bank_book, transaction
+**********************************************/
+
+Table ac_direct_journals{
+  direct_journal_id int(12)
+  party_id int(12) [ref:< partys.party_id]
+  direct_journal_date datetime
+  note_id int(12) [ref:< notes.note_id]
+  dr double
+  cr double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+Table ac_direct_journal_items{
+  direct_journal_item_id int(12)
+  direct_journal_id int(12) [ref:< ac_direct_journals.direct_journal_id]
+  head_id int(12) [ref:< ac_heads.head_id]
+  direct_journal_particulars varchar(256)
+  dr double
+  cr double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+//======== END DIRECT JOURNAL ENTRY ========
+
+//======== START DIRECT JOURNAL ENTRY ========
+/*******************************
+|| 1. INVESTMENT COLLECTION
+|| 2. Make interface with party required, show party details, date, amount, note
+|| 3. This will add under owners equity Cr, asset->cash ore bank Dr
+|| 4. Affected tables ac_investments, cash_books, bank_books, transactions
+********************************/
+
+Table ac_investments{
+  invest_id int(12) [pk, increment]
+  party_id int(12) [ref:< partys.party_id]
+  invest_date datetime
+  invest_amount double
+  invest_note varchar(512)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+//======== END DIRECT JOURNAL ENTRY ========
+
+//======== START FIXED ASSET LISTING========
+/*******************************
+|| 1. FIXED ASSET LISTING
+|| 2. Generally create asset list with two type 
+      a. short_term_asset, 
+      b. long_term_asset
+|| 3. Asset may come from business start time asset as investment or purchased
+|| 4. Asset must have life and yearly depreciation
+********************************/
+
+Table ac_fixed_asset_types{
+  fixed_asset_type_id int(12) [pk, increment]
+  fixed_asset_type_title varchar(127) [note: "Like: land, printer, office space, buliding, computer, furniture etc."]
+  fixed_asset_category varchar(27) [note: "general, short term, long term"]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+Table ac_fixed_assets{
+  fixed_asset_id int(12) [pk, increment]
+  fixed_asset_source_type int(2) [note: "Opening time asset = 1 | purhcase asset = 2 | valuation = 3"]
+  fixed_asset_source_id int(12)
+  fixed_asset_type int(12) [ref:< ac_fixed_asset_types.fixed_asset_type_id]
+  fixed_asset_date datetime
+  fixed_asset_price double
+  fixed_asset_life_year float
+  fixed_asset_yearly_depriciation_percent float
+  fixed_asset_yearly_depriciation_amount float
+  fixed_asset_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+
+//======== START LOAN RECORD ENTRY AND PAYMENTS ========
+/*******************************
+|| 1. LOAN COLLECTION
+|| 2. Create interface for loan record entry with interest if have
+|| 3. For loan amount Liability->loan->bank_loan or persional_loan Cr, Asset->cash or Asset->bank Dr
+|| 4. For interest amount Expense Dr, Liability->payable->interest_payable Cr
+|| 5. Create recurrent interest like: monthly interest, just affect on ac_loan_interest,transactions
+|| 6. Affected tables ac_loans, ac_loan_details, cash_books, bank_books, transactions
+********************************/
+
+Table ac_loans{
+  loan_id int(12) [pk,increment]
+  party_id int(12) [ref:< partys.party_id]
+  loan_date datetime
+  loan_duration float
+  loan_interest_rate float
+  loan_interest_amount float
+  loan_amount double
+  loan_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table ac_loan_details{
+  loan_detail_id int(12) [pk,increment]
+  loan_id int(12) [ref:< ac_loans.loan_id]
+  loan_amount double
+  interest_amount double
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+
+Table ac_loan_payments{
+  loan_payment_id int(12) [pk, increment]
+  loan_id int(12) [ref:< ac_loans.loan_id]
+  party_id int(12) [ref:< partys.party_id]
+  loan_payment_date datetime
+  loan_payment_amount double
+  loan_interest_payment_amount double
+  loan_payment_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=approved | 9=deleted"]
+}
+//======== END LOAN RECORD ENTRY AND PAYMENTS ========
+
+
+//=========== START EMPLOYEE MONTHLY SALARY ==========
+/****************************************
+|| 0. Interface MONTHLY SALARY SETUP 
+|| 1. Make an interface to show all employee list with all salary parameter field with predefine value
+|| 2. Predefine value are calculated form salary_setup_designation_wises,salary_setup_employee_extra_benefits,employee_daily_attendences
+|| 3. User can update the predefined values and submit 
+|| 4. On submit affected tables are: salary_setup_monthly_employee_wise, transactions,
+|| 5. tbl_transactions employee salary amount will be head expence->salary->emp_salary[DR], liability->payable->salary_payable->emp_salary_payable[CR]
+****************************************/
+
+Table salary_setup_monthlys{
+  sal_setup_monthly_id int(12) [pk, increment]
+  employee_id int(12) [ref:< partys.party_id]
+  sal_setup_monthly_for_month int(2)
+  sal_setup_monthly_for_year int(4)
+  sal_setup_monthly_basic float
+  sal_setup_monthly_medical float
+  sal_setup_monthly_house_rent float
+  sal_setup_monthly_transport_allowence float
+  sal_setup_monthly_dining_allowance float
+  sal_setup_monthly_attendence_bonus float
+  sal_setup_monthly_other_pay float
+  sal_setup_monthly_absent_deduction float
+  sal_setup_monthly_other_deduction float
+  sal_setup_monthly_advance_payment_deduction float
+  sal_setup_monthly_note varchar(256)
+  sal_setup_date datetime
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 3=paid | 9=deleted"]
+}
+//=========== END EMPLOYEE MONTHLY SALARY ============
+
+//=========== START SALARY ADVANCE PAYMENT ===========
+/*************************
+|| 0. interface ADVANCE SALARY PAYMENT 
+|| 1. Create a simple interface with select employee, date, amount, and note[textarea]
+|| 2. Submit form affected tbls are: salary_pay_advances, cash_books, bank_books, transactions
+|| 3. tbl_transactions advance payment amount will be asset->receivable->advance->emp_salary_advance[DR], asset->cash[CR] OR asset->bank[CR]
+****************************/
+Table salary_pay_advances{
+  sal_pay_advance_id int(12) [pk, increment]
+  sal_pay_advance_for_month int(2)
+  sal_pay_advance_for_year int(4)
+  sal_pay_advance_date datetime
+  sal_pay_advance_amount float
+  sal_pay_advance_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 3=paid | 9=deleted"]
+}
+//=========== END SALARY ADVANCE PAYMENT =============
+
+//=========== START SALARY PAYMENT ===================
+Table salary_pay_monthlys{
+  salary_pay_id int(12) [pk, increment]
+  employee_id int(12) [ref:< partys.party_id]
+  sal_setup_monthly_id int(12) [ref:< salary_setup_monthlys.sal_setup_monthly_id]
+  salary_pay_for_month int(2)
+  salary_pay_date datetime
+  salary_pay_for_year int(4)
+  salary_total float
+  salary_pay_advance_deduction float
+  salary_pay_pf_deduction float
+  salary_pay_gratuity_deduction float
+  salary_pay_amount float
+  salary_pay_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 3=paid | 9=deleted"]
+}
+//=========== END SALARY PAYMENT =====================
+
+
+// =========== END ACCOUNTS SECTION =========================
+// ----------------------------------------------------------
+
+//============ START EMPLOYEE ATTENDANCE COLLECTION ================
+/*************************************************
+|| 1. employee attendance type will setup by user like present, absent, late and others
+|| 2. The employee attendance interface will be a simple form of modal.
+|| 3. The employee attendance interface will show all employees as tables with all attendance type radio buttons.
+|| 4. Each employee has only one attendance a day. Duplicate request deny but update request allowed. 
+*************************************************/
+
+Table designations{
+  designation_id int(12) [pk, increment]
+  designation_title varchar(127)
+  designation_type varchar(55) [note: "employee,director,shareholder,beneficiary"]
+  designation_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+
+Table attendence_types{
+  attendence_type_id int(12) [pk, increment]
+  attendence_type varchar(57)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+
+Table employee_daily_attendences{
+  emp_att_id int(12) [pk, increment]
+  employee_id int(12) [ref:< partys.party_id]  
+  emp_att_date datetime
+  attendence_type_id int(12) [ref:< attendence_types.attendence_type_id]
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+//============ END EMPLOYEE ATTENDENCE COLLECTION ==================
+
+//============ START DESIGNATION WISE SALARY SETUP =================
+
+Table salary_setup_designation_wises{
+  sal_desig_id int(12) [pk, increment]
+  designition_id int(12) [ref:< designations.designation_id]
+  sal_desig_basic float
+  sal_desig_medical float
+  sal_desig_house_rent float
+  sal_desig_transport_allowence float
+  sal_desig_dining_allowance float
+  sal_desig_attendence_bounus float
+  sal_desig_other_pay float
+  sal_desig_effective_from date
+  sal_desig_effective_to date
+  sal_desig_note varchar(256)
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+
+Table salary_setup_employee_extra_benefits{
+  sal_emp_ext_benifit_id int(12) [pk,increment]
+  employee_id int(12) [ref:< partys.party_id]
+  sal_emp_ext_benifit_transport_allowence float
+  sal_emp_ext_benifit_dining_allowance float
+  sal_emp_ext_benifit_attendence_bonus float
+  sal_emp_ext_benifit_other_pay float
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+
+Table field_officers{
+  field_officer_id int(12) [pk, increment]
+  user_id int(12) [ref:< users.user_id]
+  shade_id int(12) [ref:< shades.shade_id]
+  assign_date datetime
+  assign_by int(12) [ref:< users.user_id]
+  suspend_date datetime
+  suspend_by int(12) [ref:< users.user_id]
+  created_at timestamp
+  updated_at timestamp
+  created_by int(12) [ref: > users.user_id]
+  updated_by int(12) [ref: > users.user_id]
+  status int(2) [note: "0=created | [default] 1=active | 2=inactive | 9=deleted"]
+}
+//============ END DESIGNATION WISE SALARY SETUP ===================
+
+
+// =========== START HR SECTION =============================
+// ----------------------------------------------------------
+/*****************************
+|| [done] 1. EMPLOYEE APPOINTMENT
+|| [done] 2. EMPLOYEE DESIGNATION WISE AND SALARY AND FACILITY SETUP
+|| [done] 3. EMPLOYEE WISE INDIVIDUAL BENIFIT SETUP
+|| [done] 4. EMPLOYEE ATTENDENCE COLLECTION
+|| [done] 5. EMPLOYEE MONTHLY SALARY SETUP
+|| 6. REPORT EMPLOYEE PROFILE WITH INFO, DESIGNATION WITH DURATION, MONTHLY SALARY STATEMENT
+******************************/
+// =========== END HR SECTION ===============================
+// ----------------------------------------------------------
