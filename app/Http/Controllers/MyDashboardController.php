@@ -21,15 +21,12 @@ use App\Models\AcTransaction;
 use App\Models\PurchaseInvoicePayment;
 use App\Models\SaleInvoicePayment;
 
-
 use Carbon\Carbon;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class MyDashboardController extends Controller
 {
-
-
-
     public function index(Request $request)
     {
         [$startDate, $endDate] = $this->getDateRange($request);
@@ -81,8 +78,6 @@ class MyDashboardController extends Controller
         $meatSales = $this->getMeatSalesTotals($startDate, $endDate);
         $eggStock = $this->getEggStockTotals($startDate, $endDate);
 
-
-
         $tomorrow = now()->addDay()->toDateString();
 
         $tomorrowPayments = UpcommingPayment::with('party')
@@ -90,7 +85,16 @@ class MyDashboardController extends Controller
             ->where('is_notified', 0)
             ->get();
 
+        // 🔐 SIMPLE PERMISSIONS BASED ON USER ROLE
+        $user = Auth::user();
+        $permissions = $this->getPermissionsForRole($user->role);
+
         return Inertia::render('MyDashboard', [
+            // 🔐 ADD PERMISSIONS TO APPSETTINGS
+            'appSettings' => [
+                'permissions' => $permissions,
+            ],
+
             // 🔔 Notifications
             'tomorrowPayments' => $tomorrowPayments,
 
@@ -112,6 +116,119 @@ class MyDashboardController extends Controller
             'totalEggSaleAmount' => $eggStock['totalSaleAmount'],
             'currentEggStock' => $eggStock['currentStock'],
         ]);
+    }
+
+    /**
+     * Get permissions based on user role (Simple approach)
+     */
+    private function getPermissionsForRole($role)
+    {
+        $role = strtolower($role ?? 'user');
+        
+        // Define permissions for each role
+        $permissionSets = [
+            'admin' => [
+                // Basic Setup
+                'basic-setup-view', 'basic-setup-add', 'basic-setup-edit', 'basic-setup-delete',
+                // Party
+                'party-type-view', 'party-type-add', 'party-type-edit', 'party-type-delete',
+                'party-view', 'party-add', 'party-edit', 'party-delete',
+                // Purchase
+                'purchase-invoice-view', 'purchase-invoice-add', 'purchase-invoice-edit', 'purchase-invoice-delete',
+                'purchase-return-view', 'purchase-return-add', 'purchase-return-edit', 'purchase-return-delete',
+                'due-payment-view', 'due-payment-add', 'due-payment-edit', 'due-payment-delete',
+                // Sale
+                'sale-invoice-view', 'sale-invoice-add', 'sale-invoice-edit', 'sale-invoice-delete',
+                'sale-return-view', 'sale-return-add', 'sale-return-edit', 'sale-return-delete',
+                'due-collection-view', 'due-collection-add', 'due-collection-edit', 'due-collection-delete',
+                // Income
+                'income-view', 'income-add', 'income-edit', 'income-delete',
+                'income-payment-view', 'income-payment-add', 'income-payment-edit', 'income-payment-delete',
+                // Expense
+                'expense-view', 'expense-add', 'expense-edit', 'expense-delete',
+                'expense-payment-view', 'expense-payment-add', 'expense-payment-edit', 'expense-payment-delete',
+                // Account
+                'head-view', 'head-add', 'head-edit', 'head-delete',
+                'cash-account-view', 'cash-account-add', 'cash-account-edit', 'cash-account-delete',
+                'cash-book-view', 'cash-book-add', 'cash-book-edit', 'cash-book-delete',
+                'bank-view', 'bank-add', 'bank-edit', 'bank-delete',
+                'bank-account-view', 'bank-account-add', 'bank-account-edit', 'bank-account-delete',
+                'bank-book-view', 'bank-book-add', 'bank-book-edit', 'bank-book-delete',
+                'journal-view', 'journal-add', 'journal-edit', 'journal-delete',
+                'trial-balance-view', 'trial-balance-add', 'trial-balance-edit', 'trial-balance-delete',
+                'cash-flow-view', 'cash-flow-add', 'cash-flow-edit', 'cash-flow-delete',
+                'profit-loss-statement-view', 'profit-loss-statement-add', 'profit-loss-statement-edit', 'profit-loss-statement-delete',
+                'balance-sheet-view', 'balance-sheet-add', 'balance-sheet-edit', 'balance-sheet-delete',
+                // HR
+                'employee-view', 'employee-add', 'employee-edit', 'employee-delete',
+                'designation-view', 'designation-add', 'designation-edit', 'designation-delete',
+                'salary-advance-view', 'salary-advance-add', 'salary-advance-edit', 'salary-advance-delete',
+                'salary-monthly-view', 'salary-monthly-add', 'salary-monthly-edit', 'salary-monthly-delete',
+                // Attendance
+                'attendance-type-view', 'attendance-type-add', 'attendance-type-edit', 'attendance-type-delete',
+                'daily-attendance-view', 'daily-attendance-add', 'daily-attendance-edit', 'daily-attendance-delete',
+                // Store
+                'store-view', 'store-add', 'store-edit', 'store-delete',
+                'store-log-view', 'store-log-add', 'store-log-edit', 'store-log-delete',
+                'shade-store-view', 'shade-store-add', 'shade-store-edit', 'shade-store-delete',
+                'shade-store-log-view', 'shade-store-log-add', 'shade-store-log-edit', 'shade-store-log-delete',
+                // Investment
+                'investment-view', 'investment-add', 'investment-edit', 'investment-delete',
+                // Fixed Asset
+                'fixed-asset-type-view', 'fixed-asset-type-add', 'fixed-asset-type-edit', 'fixed-asset-type-delete',
+                'fixed-asset-invoice-view', 'fixed-asset-invoice-add', 'fixed-asset-invoice-edit', 'fixed-asset-invoice-delete',
+                'fixed-asset-list-view', 'fixed-asset-list-add', 'fixed-asset-list-edit', 'fixed-asset-list-delete',
+                // Loan
+                'loan-view', 'loan-add', 'loan-edit', 'loan-delete',
+                'loan-payment-view', 'loan-payment-add', 'loan-payment-edit', 'loan-payment-delete',
+                // Daily Report
+                'medicine-report-view', 'medicine-report-add', 'medicine-report-edit', 'medicine-report-delete',
+                'feed-report-parameter-view', 'feed-report-parameter-add', 'feed-report-parameter-edit', 'feed-report-parameter-delete',
+                'feed-report-collection-view', 'feed-report-collection-add', 'feed-report-collection-edit', 'feed-report-collection-delete',
+                'feed-report-view', 'feed-report-add', 'feed-report-edit', 'feed-report-delete',
+                // Report
+                'stock-report-view', 'stock-report-add', 'stock-report-edit', 'stock-report-delete',
+                'batch-costing-sheet-view', 'batch-costing-sheet-add', 'batch-costing-sheet-edit', 'batch-costing-sheet-delete',
+                'gross-profit-view', 'gross-profit-add', 'gross-profit-edit', 'gross-profit-delete',
+                'day-book-view', 'day-book-add', 'day-book-edit', 'day-book-delete',
+                // Harvest
+                'harvest-view', 'harvest-add', 'harvest-edit', 'harvest-delete',
+                'harvest-product-sale-view', 'harvest-product-sale-add', 'harvest-product-sale-edit', 'harvest-product-sale-delete',
+                // Shade
+                'shade-view', 'shade-add', 'shade-edit', 'shade-delete',
+                'shade-equipment-view', 'shade-equipment-add', 'shade-equipment-edit', 'shade-equipment-delete',
+                'field-officer-view', 'field-officer-add', 'field-officer-edit', 'field-officer-delete',
+                // Damage
+                'damage-view', 'damage-add', 'damage-edit', 'damage-delete',
+                // Settings
+                'settings-view',
+                // Always available
+                'dashboard-view', 'user-view', 'upcoming-payment-view',
+            ],
+            
+            'user' => [
+                // View permissions for basic access
+                'dashboard-view', 'user-view', 'upcoming-payment-view',
+                'basic-setup-view', 'party-view', 'purchase-view', 'sale-view',
+                'income-view', 'expense-view', 'account-view', 'settings-view',
+                // Add more view permissions as needed
+                'party-type-view', 'purchase-invoice-view', 'purchase-return-view', 'due-payment-view',
+                'sale-invoice-view', 'sale-return-view', 'due-collection-view', 'income-payment-view',
+                'expense-payment-view', 'head-view', 'cash-account-view', 'cash-book-view',
+                'bank-view', 'bank-account-view', 'bank-book-view', 'journal-view',
+                'trial-balance-view', 'cash-flow-view', 'profit-loss-statement-view', 'balance-sheet-view',
+                'employee-view', 'designation-view', 'salary-advance-view', 'salary-monthly-view',
+                'attendance-type-view', 'daily-attendance-view', 'store-view', 'store-log-view',
+                'shade-store-view', 'shade-store-log-view', 'investment-view', 'fixed-asset-type-view',
+                'fixed-asset-invoice-view', 'fixed-asset-list-view', 'loan-view', 'loan-payment-view',
+                'medicine-report-view', 'feed-report-parameter-view', 'feed-report-collection-view', 'feed-report-view',
+                'stock-report-view', 'batch-costing-sheet-view', 'gross-profit-view', 'day-book-view',
+                'harvest-view', 'harvest-product-sale-view', 'shade-view', 'shade-equipment-view',
+                'field-officer-view', 'damage-view',
+            ]
+        ];
+
+        return $permissionSets[$role] ?? $permissionSets['user'];
     }
 
     // UpcommingPaymentController.php

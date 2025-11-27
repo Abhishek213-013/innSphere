@@ -12,8 +12,6 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\TenantInfo;
 
-
-
 class AuthenticatedSessionController extends Controller
 {
     /**
@@ -24,6 +22,7 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'hcaptchaSiteKey' => config('services.hcaptcha.sitekey'), // Pass the site key to frontend
         ]);
     }
 
@@ -35,7 +34,6 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
-
 
         if (Auth::check() && Auth::user()->connection == 'tenant') {
             $request->session()->put('connection', 'tenant');

@@ -208,10 +208,17 @@ Route::post('/upcomming-payments/{id}/mark-notified', [MyDashboardController::cl
 //    return Inertia::render('MyDashboard');
 //})->middleware(['auth', 'verified'])->name('dashboard');
 
+// Profile photo serving route - ADDED HERE (outside auth middleware so images can be accessed)
+Route::get('/profile-photo/{filename}', [ProfileController::class, 'servePhoto'])->name('profile.photo');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    
+    // Profile photo routes - ADDED HERE
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [ProfileController::class, 'deletePhoto'])->name('profile.photo.delete');
 });
 
 Route::middleware(['auth'])->group(function () {

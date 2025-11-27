@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,35 +12,44 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-
         $this->call([
-            // DivisionSeeder::class,
-            // DistrictSeeder::class,
-            // UpazilaSeeder::class,
-            // UnionSeeder::class,
+            // Phase 1: Location Data (Uncomment when needed)
+            DivisionSeeder::class,
+            DistrictSeeder::class,
+            UpazilaSeeder::class,
+            UnionSeeder::class,
+            
+            // Phase 2: Basic Configuration
             TimezoneSeeder::class,
             DateFormatSeeder::class,
             CurrencySeeder::class,
             LanguageSeeder::class,
+            
+            // Phase 3: Accounting Structure
             AcHeadSeeder::class,
-
-            //BranchSeeder::class,
-            //AcBankSeeder::class,
-            //AcBankAccountSeeder::class,
-            //PartyTypeSeeder::class,
-            //UnitSeeder::class,
-            //PartySeede::class,
-            //ProductCategorySeeder::class,
-            //ProductSeeder::class,
-
-            //ShadeSeeder::class,
-            //BatchSeeder::class,
-            //ManufacturerSeeder::class,
-
+            AcBankSeeder::class,
+            AcBankAccountSeeder::class,
+            
+            // Phase 4: Business Master Data
+            PartyTypeSeeder::class,
+            UnitSeeder::class,
+            PartySeeder::class, // Fixed from PartySeede
+            ProductCategorySeeder::class,
+            ProductSeeder::class,
+            ManufacturerSeeder::class,
+            
+            // Phase 5: Operational Data
+            BranchSeeder::class,
+            ShadeSeeder::class,
+            BatchSeeder::class,
+            
+            // Phase 6: HR Data
+            DesignationSeeder::class,
+            AttendanceTypeSeeder::class,
+            
+            // Phase 7: System Data (Should be last)
             ModuleSeeder::class,
             PermissionSeeder::class,
-
-
         ]);
     }
 }

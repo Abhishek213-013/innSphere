@@ -1,5 +1,17 @@
 <template>
     <div class="page overbody">
+        <!-- Debug Panel - Remove after testing -->
+        <!-- <div v-if="showDebug" class="debug-panel fixed bottom-0 left-0 bg-yellow-100 border border-yellow-400 p-4 z-50 max-w-md max-h-64 overflow-auto">
+            <h3 class="font-bold mb-2">Permission Debug:</h3>
+            <p>Total Permissions: {{ permissions?.length }}</p>
+            <p>User Role: {{ $page.props.auth.user.role }}</p>
+            <p>Can Basic Setup: {{ canBasicSetup }}</p>
+            <p>Can Party Menu: {{ canPartyMenu }}</p>
+            <p>Can Purchase Menu: {{ canPurchaseMenu }}</p>
+            <p>Can Sale Menu: {{ canSaleMenu }}</p>
+            <button @click="showDebug = false" class="mt-2 px-2 py-1 bg-red-500 text-white text-xs">Close Debug</button>
+        </div> -->
+
         <!-- Start::Header -->
         <header class="app-header no-print ">
             <nav class="main-header !h-[3.75rem]" aria-label="Global">
@@ -88,10 +100,10 @@
                                         <button id="dropdown-profile" type="button"
                                             class="hs-dropdown-toggle ti-dropdown-toggle !gap-2 !p-0 flex-shrink-0 sm:me-2 me-0 !rounded-full !shadow-none text-xs align-middle !border-0 !shadow-transparent">
                                             <img class="inline-block mr-1 rounded-full ring-1 ring-gray-500/50"
-                                                :src="$page.props.auth.user.photo || '/assets/images/users/user_avata.png'"
+                                                :src="getProfilePictureUrl($page.props.auth.user)"
                                                 width="32" height="32"
-                                                onerror="this.onerror=null;this.src='/assets/images/flags/us_flag.jpg';" />
-
+                                                :alt="$page.props.auth.user.name"
+                                                @error="handleImageError" />
                                         </button>
                                         <div class="hidden md:block dropdown-profile">
                                             <p class="font-semibold mb-0 leading-none text-[#536485] text-[0.813rem]">
@@ -100,7 +112,6 @@
                                             <span
                                                 class="opacity-[0.7] font-normal text-[#536485] block text-[0.6875rem]">{{
                                                     $page.props.auth.user.role }}</span>
-
                                         </div>
                                     </div>
                                 </template>
@@ -166,7 +177,30 @@
                             </Link>
                         </li>
 
-                        <!-- Basic Setup -->
+                        <!-- Basic Setup - TEST VERSION (Always visible for debugging) -->
+                        <li class="slide has-sub" :class="{ open: isBasicSetupOpen }">
+                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isBasicSetupOpen }">
+                                <i class="bx bx-map side-menu__icon"></i>
+                                <span class="side-menu__label">Basic Setup (TEST)</span>
+                                <i class="fe fe-chevron-right side-menu__angle"></i>
+                            </a>
+                            <ul class="slide-menu child1">
+                                <li class="slide">
+                                    <Link href="/currency" class="side-menu__item"
+                                        :class="{ active: isActive('/currency') }">
+                                    Currency Test
+                                    </Link>
+                                </li>
+                                <li class="slide">
+                                    <Link href="/dateformats" class="side-menu__item"
+                                        :class="{ active: isActive('/dateformats') }">
+                                    Date Format Test
+                                    </Link>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- Basic Setup (Original with permissions) -->
                         <li class="slide has-sub" :class="{ open: isBasicSetupOpen }" v-if="canBasicSetup">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isBasicSetupOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -187,14 +221,12 @@
                                 <li class="slide">
                                     <Link href="/languages" class="side-menu__item"
                                         :class="{ active: isActive('/languages') }">
-                                    {{
-                                        $t('languageSetup') }}</Link>
+                                    {{ $t('languageSetup') }}</Link>
                                 </li>
                                 <li class="slide">
                                     <Link href="/timezones" class="side-menu__item"
                                         :class="{ active: isActive('/timezones') }">
-                                    {{
-                                        $t('timezoneSetup') }}</Link>
+                                    {{ $t('timezoneSetup') }}</Link>
                                 </li>
                                 <li class="slide">
                                     <Link href="/company-setup" class="side-menu__item"
@@ -218,8 +250,7 @@
                                 </li>
                                 <li class="slide">
                                     <Link href="/units" class="side-menu__item" :class="{ active: isActive('/units') }">
-                                    {{
-                                        $t('unit') }}
+                                    {{ $t('unit') }}
                                     </Link>
                                 </li>
                                 <li class="slide">
@@ -240,6 +271,7 @@
                                 </li>
                             </ul>
                         </li>
+
                         <li class="slide">
                             <Link href="/users" class="side-menu__item">
                             <i class="bx bx-store-alt side-menu__icon"></i>
@@ -248,185 +280,89 @@
                         </li>
 
                         <!-- Party -->
-                        <!--<li class="slide has-sub" :class="{ open: isPartyOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isPartyOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('party') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/party-types" class="side-menu__item"
-                                        :class="{ active: isActive('/party-types') }">{{
-                                            $t('partyTypeSetup') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/parties" class="side-menu__item"
-                                        :class="{ active: isActive('/parties') }">{{
-                                            $t('party')
-                                        }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/party-ledger" class="side-menu__item"
-                                        :class="{ active: isActive('/party-ledger') }">{{
-                                            $t('partyLedger') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isPartyOpen }" v-if="canPartyMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isPartyOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('party') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
                                 <li class="slide" v-if="canPartyType">
                                     <Link href="/party-types" class="side-menu__item"
                                         :class="{ active: isActive('/party-types') }">
                                     {{ $t('partyTypeSetup') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canParty">
                                     <Link href="/parties" class="side-menu__item"
                                         :class="{ active: isActive('/parties') }">
                                     {{ $t('party') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canParty">
                                     <Link href="/party-ledger" class="side-menu__item"
                                         :class="{ active: isActive('/party-ledger') }">
                                     {{ $t('partyLedger') }}
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
+
                         <!-- Purchase -->
-                        <!--<li class="slide has-sub" :class="{ open: isPurchaseOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isPurchaseOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('purchase') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/purchase_invoices" class="side-menu__item"
-                                        :class="{ active: isActive('/purchase_invoices') }">{{ $t('purchaseInvoice') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/purchase-returns" class="side-menu__item"
-                                        :class="{ active: isActive('/purchase-returns') }">
-                                    {{ $t('purchaseReturn') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/due-payment" class="side-menu__item"
-                                        :class="{ active: isActive('/due-payment') }">{{
-                                            $t('duePayment') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" v-if="canPurchaseMenu" :class="{ open: isPurchaseOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isPurchaseOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('purchase') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
-                                <!-- PURCHASE INVOICE -->
                                 <li class="slide" v-if="canPurchaseInvoice">
                                     <Link href="/purchase_invoices" class="side-menu__item"
                                         :class="{ active: isActive('/purchase_invoices') }">
                                     {{ $t('purchaseInvoice') }}
                                     </Link>
                                 </li>
-
-                                <!-- PURCHASE RETURN -->
                                 <li class="slide" v-if="canPurchaseReturn">
                                     <Link href="/purchase-returns" class="side-menu__item"
                                         :class="{ active: isActive('/purchase-returns') }">
                                     {{ $t('purchaseReturn') }}
                                     </Link>
                                 </li>
-
-                                <!-- DUE PAYMENT -->
                                 <li class="slide" v-if="canDuePayment">
                                     <Link href="/due-payment" class="side-menu__item"
                                         :class="{ active: isActive('/due-payment') }">
                                     {{ $t('duePayment') }}
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
 
-
                         <!-- Sale -->
-                        <!--<li class="slide has-sub" :class="{ open: isSaleOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isSaleOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('sale') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/sale_invoices" class="side-menu__item"
-                                        :class="{ active: isActive('/sale_invoices') }">{{
-                                            $t('saleInvoice') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/sale-returns" class="side-menu__item"
-                                        :class="{ active: isActive('/sale-returns') }">{{
-                                            $t('saleReturn') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/due-collection" class="side-menu__item"
-                                        :class="{ active: isActive('/due-collection') }">
-                                    {{
-                                        $t('dueCollection') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" v-if="canSaleMenu" :class="{ open: isSaleOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isSaleOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('sale') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
-                                <!-- SALE INVOICE -->
                                 <li class="slide" v-if="canSaleInvoice">
                                     <Link href="/sale_invoices" class="side-menu__item"
                                         :class="{ active: isActive('/sale_invoices') }">
                                     {{ $t('saleInvoice') }}
                                     </Link>
                                 </li>
-
-                                <!-- SALE RETURN -->
                                 <li class="slide" v-if="canSaleReturn">
                                     <Link href="/sale-returns" class="side-menu__item"
                                         :class="{ active: isActive('/sale-returns') }">
                                     {{ $t('saleReturn') }}
                                     </Link>
                                 </li>
-
-                                <!-- DUE COLLECTION -->
                                 <li class="slide" v-if="canDueCollection">
                                     <Link href="/due-collection" class="side-menu__item"
                                         :class="{ active: isActive('/due-collection') }">
                                     {{ $t('dueCollection') }}
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
 
@@ -437,35 +373,13 @@
                             </Link>
                         </li>
 
-
                         <!-- Income -->
-                        <!--<li class="slide has-sub" :class="{ open: isIncomeOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isIncomeOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('income') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/income-vouchers" class="side-menu__item"
-                                        :class="{ active: isActive('/income-vouchers') }">{{
-                                            $t('incomeVoucher') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/income-collection" class="side-menu__item"
-                                        :class="{ active: isActive('/income-collection') }">{{
-                                            $t('incomeVoucherCollection') }}
-                                    </Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" v-if="canIncomeMenu" :class="{ open: isIncomeOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isIncomeOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('income') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
                                 <li class="slide" v-if="canIncomeVoucher">
                                     <Link href="/income-vouchers" class="side-menu__item"
@@ -473,7 +387,6 @@
                                     {{ $t('incomeVoucher') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canIncomeCollection">
                                     <Link href="/income-collection" class="side-menu__item"
                                         :class="{ active: isActive('/income-collection') }">
@@ -483,90 +396,42 @@
                             </ul>
                         </li>
 
-
                         <!-- Expense -->
-                        <!--<li class="slide has-sub" :class="{ open: isExpenseOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isExpenseOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('expense') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/expense-voucher" class="side-menu__item"
-                                        :class="{ active: isActive('/expense-voucher') }">{{
-                                            $t('expenseVoucher') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/expense-payment" class="side-menu__item"
-                                        :class="{ active: isActive('/expense-payment') }">{{
-                                            $t('expenseVoucherPayment') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/expense-report" class="side-menu__item"
-                                        :class="{ active: isActive('/expense-report') }">
-                                    {{
-                                        $t('expenseReport') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" v-if="canExpenseMenu" :class="{ open: isExpenseOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isExpenseOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('expense') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
                                 <li class="slide" v-if="canExpenseVoucher">
                                     <Link href="/expense-voucher" class="side-menu__item"
                                         :class="{ active: isActive('/expense-voucher') }">
                                     {{ $t('expenseVoucher') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canExpensePayment">
                                     <Link href="/expense-payment" class="side-menu__item"
                                         :class="{ active: isActive('/expense-payment') }">
                                     {{ $t('expenseVoucherPayment') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canExpenseReport">
                                     <Link href="/expense-report" class="side-menu__item"
                                         :class="{ active: isActive('/expense-report') }">
                                     {{ $t('expenseReport') }}
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
 
-
                         <!-- Damage -->
-                        <!--<li class="slide has-sub" :class="{ open: isDamageOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isDamageOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('damage') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/damage" class="side-menu__item"
-                                        :class="{ active: isActive('/damage') }">{{
-                                            $t('damageRecord') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
-
                         <li class="slide has-sub" v-if="canDamage" :class="{ open: isDamageOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isDamageOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('damage') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
                                 <li class="slide">
                                     <Link href="/damage" class="side-menu__item"
@@ -578,288 +443,127 @@
                         </li>
 
                         <!-- Account -->
-                        <!--<li class="slide has-sub" :class="{ open: isAccountOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isAccountOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('account') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/ac-heads" class="side-menu__item"
-                                        :class="{ active: isActive('/ac-heads') }">{{
-                                            $t('head') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/ac-cash-account" class="side-menu__item"
-                                        :class="{ active: isActive('/ac-cash-account') }">{{
-                                            $t('cashAccount') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/ac-cash-book" class="side-menu__item"
-                                        :class="{ active: isActive('/ac-cash-book') }">{{
-                                            $t('cashBook') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/banks" class="side-menu__item" :class="{ active: isActive('/banks') }">
-                                    {{
-                                        $t('bank') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/bank-accounts" class="side-menu__item"
-                                        :class="{ active: isActive('/bank-accounts') }">{{
-                                            $t('bankAccount') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/bank-books" class="side-menu__item"
-                                        :class="{ active: isActive('/bank-books') }">{{
-                                            $t('bankBook') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/transaction" class="side-menu__item"
-                                        :class="{ active: isActive('/transaction') }">{{
-                                            $t('transactionReport') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/journal" class="side-menu__item"
-                                        :class="{ active: isActive('/journal') }">{{
-                                            $t('journal')
-                                        }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/internal-transfers" class="side-menu__item">
-                                    Internal Transfer
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/trial" class="side-menu__item" :class="{ active: isActive('/trial') }">
-                                    {{
-                                        $t('trialBalance')
-                                    }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/cash-flow" class="side-menu__item"
-                                        :class="{ active: isActive('/cash-flow') }">
-                                    Cash Flow
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/profit-loss-statement" class="side-menu__item"
-                                        :class="{ active: isActive('/profit-loss-statement') }">Profit Loss Statement
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/balance-sheet" class="side-menu__item"
-                                        :class="{ active: isActive('/balance-sheet') }">
-                                    Balance Sheet</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isAccountOpen }" v-if="canAccountMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isAccountOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('account') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
                                 <li class="slide" v-if="canHead">
                                     <Link href="/ac-heads" class="side-menu__item"
                                         :class="{ active: isActive('/ac-heads') }">
                                     {{ $t('head') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canCashAccount">
                                     <Link href="/ac-cash-account" class="side-menu__item"
                                         :class="{ active: isActive('/ac-cash-account') }">
                                     {{ $t('cashAccount') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canCashBook">
                                     <Link href="/ac-cash-book" class="side-menu__item"
                                         :class="{ active: isActive('/ac-cash-book') }">
                                     {{ $t('cashBook') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canBank">
                                     <Link href="/banks" class="side-menu__item" :class="{ active: isActive('/banks') }">
                                     {{ $t('bank') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canBankAccount">
                                     <Link href="/bank-accounts" class="side-menu__item"
                                         :class="{ active: isActive('/bank-accounts') }">
                                     {{ $t('bankAccount') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canBankBook">
                                     <Link href="/bank-books" class="side-menu__item"
                                         :class="{ active: isActive('/bank-books') }">
                                     {{ $t('bankBook') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canJournal">
                                     <Link href="/transaction" class="side-menu__item"
                                         :class="{ active: isActive('/transaction') }">
                                     {{ $t('transactionReport') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canJournal">
                                     <Link href="/journal" class="side-menu__item"
                                         :class="{ active: isActive('/journal') }">
                                     {{ $t('journal') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide">
                                     <Link href="/internal-transfers" class="side-menu__item">
                                     Internal Transfer
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canTrialBalance">
                                     <Link href="/trial" class="side-menu__item" :class="{ active: isActive('/trial') }">
                                     {{ $t('trialBalance') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canCashFlow">
                                     <Link href="/cash-flow" class="side-menu__item"
                                         :class="{ active: isActive('/cash-flow') }">
                                     Cash Flow
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canProfitLoss">
                                     <Link href="/profit-loss-statement" class="side-menu__item"
                                         :class="{ active: isActive('/profit-loss-statement') }">
                                     Profit Loss Statement
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canBalanceSheet">
                                     <Link href="/balance-sheet" class="side-menu__item"
                                         :class="{ active: isActive('/balance-sheet') }">
                                     Balance Sheet
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
+
                         <!-- Shade -->
-                        <!--<li class="slide has-sub" :class="{ open: isShadeOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isShadeOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('shade') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/shades" class="side-menu__item"
-                                        :class="{ active: isActive('/shades') }">{{
-                                            $t('shadeSetup')
-                                        }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/shade-equipments" class="side-menu__item"
-                                        :class="{ active: isActive('/shade-equipments') }">
-                                    {{ $t('shadeEquipment') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/field_officers" class="side-menu__item"
-                                        :class="{ active: isActive('/field_officers') }">
-                                    {{
-                                        $t('fieldOfficer') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isShadeOpen }" v-if="canShadeMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isShadeOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('shade') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
-
                                 <li class="slide" v-if="canShade">
                                     <Link href="/shades" class="side-menu__item"
                                         :class="{ active: isActive('/shades') }">
                                     {{ $t('shadeSetup') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canShadeEquipment">
                                     <Link href="/shade-equipments" class="side-menu__item"
                                         :class="{ active: isActive('/shade-equipments') }">
                                     {{ $t('shadeEquipment') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="canFieldOfficer">
                                     <Link href="/field_officers" class="side-menu__item"
                                         :class="{ active: isActive('/field_officers') }">
                                     {{ $t('fieldOfficer') }}
                                     </Link>
                                 </li>
-
                             </ul>
                         </li>
+
                         <!-- HR -->
-                        <!--<li class="slide has-sub" :class="{ open: isHrOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isHrOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('hr') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/hr/employees" class="side-menu__item"
-                                        :class="{ active: isActive('/hr/employees') }">{{
-                                            $t('employee') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/designations" class="side-menu__item"
-                                        :class="{ active: isActive('/designations') }">{{
-                                            $t('designation') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/salary_setup/pay_advance" class="side-menu__item"
-                                        :class="{ active: isActive('/salary_setup/pay_advance') }">{{
-                                            $t('salaryAdvance') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/salary_setup/monthly" class="side-menu__item"
-                                        :class="{ active: isActive('/salary_setup/monthly') }">{{ $t('monthlySalary') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/transportation-cost-setup" class="side-menu__item"
-                                        :class="{ active: isActive('/transportation-cost-setup') }">{{
-                                            $t('transportationAllowance')
-                                        }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isHrOpen }" v-if="canHrMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isHrOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('hr') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
                                 <li class="slide" v-if="can('employee-view')">
                                     <Link href="/hr/employees" class="side-menu__item"
@@ -867,28 +571,24 @@
                                     {{ $t('employee') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="can('designation-view')">
                                     <Link href="/designations" class="side-menu__item"
                                         :class="{ active: isActive('/designations') }">
                                     {{ $t('designation') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="can('salary-advance-view')">
                                     <Link href="/salary_setup/pay_advance" class="side-menu__item"
                                         :class="{ active: isActive('/salary_setup/pay_advance') }">
                                     {{ $t('salaryAdvance') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="can('salary-monthly-view')">
                                     <Link href="/salary_setup/monthly" class="side-menu__item"
                                         :class="{ active: isActive('/salary_setup/monthly') }">
                                     {{ $t('monthlySalary') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide">
                                     <Link href="/transportation-cost-setup" class="side-menu__item"
                                         :class="{ active: isActive('/transportation-cost-setup') }">
@@ -897,34 +597,14 @@
                                 </li>
                             </ul>
                         </li>
+
                         <!-- Attendance -->
-                        <!--<li class="slide has-sub" :class="{ open: isAttendanceOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isAttendanceOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('attendence') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/attendence-types" class="side-menu__item"
-                                        :class="{ active: isActive('/attendence-types') }">
-                                    {{ $t('attendenceType') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/employee-daily-attendences" class="side-menu__item"
-                                        :class="{ active: isActive('/employee-daily-attendences') }">{{
-                                            $t('employeeDailyAttendence') }}
-                                    </Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isAttendanceOpen }" v-if="canAttendanceMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isAttendanceOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
                                 <span class="side-menu__label">{{ $t('attendence') }}</span>
                                 <i class="fe fe-chevron-right side-menu__angle"></i>
                             </a>
-
                             <ul class="slide-menu child1">
                                 <li class="slide" v-if="can('attendance-type-view')">
                                     <Link href="/attendence-types" class="side-menu__item"
@@ -932,7 +612,6 @@
                                     {{ $t('attendenceType') }}
                                     </Link>
                                 </li>
-
                                 <li class="slide" v-if="can('daily-attendance-view')">
                                     <Link href="/employee-daily-attendences" class="side-menu__item"
                                         :class="{ active: isActive('/employee-daily-attendences') }">
@@ -943,36 +622,6 @@
                         </li>
 
                         <!-- Store -->
-                        <!--<li class="slide has-sub" :class="{ open: isStoreOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isStoreOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('store') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/stores" class="side-menu__item"
-                                        :class="{ active: isActive('/stores') }">{{
-                                            $t('storeSetup')
-                                        }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/store-logs" class="side-menu__item"
-                                        :class="{ active: isActive('/store-logs') }">{{
-                                            $t('storeLog') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/shade-store" class="side-menu__item"
-                                        :class="{ active: isActive('/shade-store') }">{{
-                                            $t('shadeStore') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/shade-store-log" class="side-menu__item"
-                                        :class="{ active: isActive('/shade-store-log') }">{{
-                                            $t('shadeStoreLog') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isStoreOpen }" v-if="canStoreMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isStoreOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -1008,20 +657,6 @@
                         </li>
 
                         <!-- Investment -->
-                        <!--<li class="slide has-sub" :class="{ open: isInvestmentOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isInvestmentOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('investment') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/investments" class="side-menu__item"
-                                        :class="{ active: isActive('/investments') }">{{
-                                            $t('investment') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isInvestmentOpen }" v-if="canInvestmentMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isInvestmentOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -1039,30 +674,6 @@
                         </li>
 
                         <!-- Fixed Asset -->
-                        <!--<li class="slide has-sub" :class="{ open: isFixedAssetOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isFixedAssetOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('fixedAsset') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/fixed-asset-types" class="side-menu__item"
-                                        :class="{ active: isActive('/fixed-asset-types') }">{{ $t('fixedAssetType') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/fixed-assets" class="side-menu__item"
-                                        :class="{ active: isActive('/fixed-assets') }">{{
-                                            $t('fixedAsset') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/fixed-asset-list" class="side-menu__item"
-                                        :class="{ active: isActive('/fixed-asset-list') }">
-                                    {{ $t('fixedAssetList') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isFixedAssetOpen }" v-if="canFixedAssetMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isFixedAssetOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -1101,8 +712,7 @@
                             <ul class="slide-menu child1">
                                 <li v-if="canSeeLoan" class="slide">
                                     <Link href="/loans" class="side-menu__item" :class="{ active: isActive('/loans') }">
-                                    {{
-                                        $t('loan') }}
+                                    {{ $t('loan') }}
                                     </Link>
                                 </li>
                                 <li v-if="canSeeLoanPayment" class="slide">
@@ -1119,38 +729,6 @@
                         </li>
 
                         <!-- Daily Report -->
-                        <!--<li class="slide has-sub" :class="{ open: isDailyReportOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item"
-                                :class="{ active: isDailyReportOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('dailyReport') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/medicine-reports" class="side-menu__item"
-                                        :class="{ active: isActive('/medicine-reports') }">
-                                    {{ $t('medicineReport') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/feed-report-parameters" class="side-menu__item"
-                                        :class="{ active: isActive('/feed-report-parameters') }">{{
-                                            $t('feedReportParameter') }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/feed-reports" class="side-menu__item"
-                                        :class="{ active: isActive('/feed-reports') }">{{
-                                            $t('feedReport') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/feed-combine-reports" class="side-menu__item"
-                                        :class="{ active: isActive('/feed-combine-reports') }">{{
-                                            $t('feedCombineReport') }}
-                                    </Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isDailyReportOpen }" v-if="canDailyReportMenu">
                             <a href="javascript:void(0);" class="side-menu__item"
                                 :class="{ active: isDailyReportOpen }">
@@ -1187,47 +765,6 @@
                         </li>
 
                         <!-- Report -->
-                        <!--<li class="slide has-sub" :class="{ open: isReportOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isReportOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('report') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/stock-reports" class="side-menu__item"
-                                        :class="{ active: isActive('/stock-reports') }">{{
-                                            $t('stockReport') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/batch-costing-sheet" class="side-menu__item"
-                                        :class="{ active: isActive('/batch-costing-sheet') }">{{ $t('batchCostingSheet')
-                                        }}
-                                    </Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/gross-profit" class="side-menu__item"
-                                        :class="{ active: isActive('/gross-profit') }">{{
-                                            $t('grossProfit') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/day-book" class="side-menu__item"
-                                        :class="{ active: isActive('/day-book') }">{{
-                                            $t('dayBook')
-                                        }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/cbf-report" class="side-menu__item"
-                                        :class="{ active: isActive('/cbf-report') }">{{
-                                            $t('cbfReport') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/custom-report" class="side-menu__item"
-                                        :class="{ active: isActive('/custom-report') }">{{
-                                            $t('customReport') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isReportOpen }" v-if="canReportMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isReportOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -1273,27 +810,8 @@
                                 </li>
                             </ul>
                         </li>
+
                         <!-- Harvest -->
-                        <!--<li class="slide has-sub" :class="{ open: isHarvestOpen }">
-                            <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isHarvestOpen }">
-                                <i class="bx bx-map side-menu__icon"></i>
-                                <span class="side-menu__label">{{ $t('harvest') }}</span>
-                                <i class="fe fe-chevron-right side-menu__angle"></i>
-                            </a>
-                            <ul class="slide-menu child1">
-                                <li class="slide">
-                                    <Link href="/egg-collections" class="side-menu__item"
-                                        :class="{ active: isActive('/egg-collections') }">{{
-                                            $t('harvestCollection') }}</Link>
-                                </li>
-                                <li class="slide">
-                                    <Link href="/egg-sales" class="side-menu__item"
-                                        :class="{ active: isActive('/egg-sales') }">
-                                    {{
-                                        $t('harvestSale') }}</Link>
-                                </li>
-                            </ul>
-                        </li>-->
                         <li class="slide has-sub" :class="{ open: isHarvestOpen }" v-if="canHarvestMenu">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isHarvestOpen }">
                                 <i class="bx bx-map side-menu__icon"></i>
@@ -1315,6 +833,7 @@
                                 </li>
                             </ul>
                         </li>
+
                         <!-- Settings -->
                         <li class="slide has-sub" :class="{ open: isSettingsOpen }">
                             <a href="javascript:void(0);" class="side-menu__item" :class="{ active: isSettingsOpen }">
@@ -1325,8 +844,7 @@
                             <ul class="slide-menu child1">
                                 <li class="slide">
                                     <Link href="/roles" class="side-menu__item" :class="{ active: isActive('/roles') }">
-                                    {{
-                                        $t('manageRole') }}
+                                    {{ $t('manageRole') }}
                                     </Link>
                                 </li>
                                 <li v-if="$page.props.auth.user.role?.toLowerCase() == 'admin'" class="slide">
@@ -1342,8 +860,7 @@
                                 <li class="slide">
                                     <Link href="/dev-tools" class="side-menu__item"
                                         :class="{ active: isActive('/dev-tools') }">
-                                    {{
-                                        $t('Devloper Tool') }}</Link>
+                                    {{ $t('Devloper Tool') }}</Link>
                                 </li>
                             </ul>
                         </li>
@@ -1393,644 +910,179 @@ import { useI18n } from 'vue-i18n';
 import $ from 'jquery';
 import MenuManager from '../../../public/assets/js/defaultmenu.js';
 
-
-
 const page = usePage()
-const permissions = page.props.appSettings.permissions
-const can = (perm) => permissions?.includes(perm)
 
+// Permission checking - production ready
+const permissions = page.props.appSettings?.permissions || []
 
-const loanPerms = [
-    'loan-view',
-    'loan-add',
-    'loan-edit',
-    'loan-delete'
-]
+// Enhanced can function
+const can = (perm) => {
+    return permissions.includes(perm);
+}
 
-const loanPaymentPerms = [
-    'loan-payment-view',
-    'loan-payment-add',
-    'loan-payment-edit',
-    'loan-payment-delete'
-]
+// Alternative permission check
+const hasAnyPermission = (permissionList) => {
+    return permissionList.some(perm => can(perm));
+}
 
-const saleInvoicePerms = [
-    'sale-invoice-view',
-    'sale-invoice-add',
-    'sale-invoice-edit',
-    'sale-invoice-delete'
-]
+// Profile picture URL helper
+const getProfilePictureUrl = (user) => {
+    if (user.photo) {
+        return `/profile-photo/${user.photo.split('/').pop()}`;
+    }
+    return '/assets/images/users/user_avata.png';
+}
 
-const saleReturnPerms = [
-    'sale-return-view',
-    'sale-return-add',
-    'sale-return-edit',
-    'sale-return-delete'
-]
+// Handle image loading errors
+const handleImageError = (event) => {
+    event.target.src = '/assets/images/users/user_avata.png';
+}
 
-const dueCollectionPerms = [
-    'due-collection-view',
-    'due-collection-add',
-    'due-collection-edit',
-    'due-collection-delete'
-]
-const purchaseInvoicePerms = [
-    'purchase-invoice-view',
-    'purchase-invoice-add',
-    'purchase-invoice-edit',
-    'purchase-invoice-delete'
-]
+// Permission definitions
+const loanPerms = ['loan-view', 'loan-add', 'loan-edit', 'loan-delete']
+const loanPaymentPerms = ['loan-payment-view', 'loan-payment-add', 'loan-payment-edit', 'loan-payment-delete']
+const saleInvoicePerms = ['sale-invoice-view', 'sale-invoice-add', 'sale-invoice-edit', 'sale-invoice-delete']
+const saleReturnPerms = ['sale-return-view', 'sale-return-add', 'sale-return-edit', 'sale-return-delete']
+const dueCollectionPerms = ['due-collection-view', 'due-collection-add', 'due-collection-edit', 'due-collection-delete']
+const purchaseInvoicePerms = ['purchase-invoice-view', 'purchase-invoice-add', 'purchase-invoice-edit', 'purchase-invoice-delete']
+const purchaseReturnPerms = ['purchase-return-view', 'purchase-return-add', 'purchase-return-edit', 'purchase-return-delete']
+const duePaymentPerms = ['due-payment-view', 'due-payment-add', 'due-payment-edit', 'due-payment-delete']
+const incomePerms = ['income-view', 'income-add', 'income-edit', 'income-delete']
+const incomePaymentPerms = ['income-payment-view', 'income-payment-add', 'income-payment-edit', 'income-payment-delete']
+const expensePerms = ['expense-view', 'expense-add', 'expense-edit', 'expense-delete']
+const expensePaymentPerms = ['expense-payment-view', 'expense-payment-add', 'expense-payment-edit', 'expense-payment-delete']
+const damagePerms = ['damage-view', 'damage-add', 'damage-edit', 'damage-delete']
+const headPerms = ['head-view', 'head-add', 'head-edit', 'head-delete']
+const cashAccountPerms = ['cash-account-view', 'cash-account-add', 'cash-account-edit', 'cash-account-delete']
+const cashBookPerms = ['cash-book-view', 'cash-book-add', 'cash-book-edit', 'cash-book-delete']
+const bankPerms = ['bank-view', 'bank-add', 'bank-edit', 'bank-delete']
+const bankAccountPerms = ['bank-account-view', 'bank-account-add', 'bank-account-edit', 'bank-account-delete']
+const bankBookPerms = ['bank-book-view', 'bank-book-add', 'bank-book-edit', 'bank-book-delete']
+const journalPerms = ['journal-view', 'journal-add', 'journal-edit', 'journal-delete']
+const internalTransferPerms = ['internal-transfer-view', 'internal-transfer-add', 'internal-transfer-edit', 'internal-transfer-delete']
+const trialBalancePerms = ['trial-balance-view', 'trial-balance-add', 'trial-balance-edit', 'trial-balance-delete']
+const cashFlowPerms = ['cash-flow-view', 'cash-flow-add', 'cash-flow-edit', 'cash-flow-delete']
+const profitLossPerms = ['profit-loss-statement-view', 'profit-loss-statement-add', 'profit-loss-statement-edit', 'profit-loss-statement-delete']
+const balanceSheetPerms = ['balance-sheet-view', 'balance-sheet-add', 'balance-sheet-edit', 'balance-sheet-delete']
+const basicSetupPerms = ['basic-setup-view', 'basic-setup-add', 'basic-setup-edit', 'basic-setup-delete']
+const partyTypePerms = ['party-type-view', 'party-type-add', 'party-type-edit', 'party-type-delete']
+const partyPerms = ['party-view', 'party-add', 'party-edit', 'party-delete']
+const shadePerms = ['shade-view', 'shade-add', 'shade-edit', 'shade-delete']
+const shadeEquipmentPerms = ['shade-equipment-view', 'shade-equipment-add', 'shade-equipment-edit', 'shade-equipment-delete']
+const fieldOfficerPerms = ['field-officer-view', 'field-officer-add', 'field-officer-edit', 'field-officer-delete']
+const storePerms = ['store-view', 'store-add', 'store-edit', 'store-delete']
+const storeLogPerms = ['store-log-view', 'store-log-add', 'store-log-edit', 'store-log-delete']
+const shadeStorePerms = ['shade-store-view', 'shade-store-add', 'shade-store-edit', 'shade-store-delete']
+const shadeStoreLogPerms = ['shade-store-log-view', 'shade-store-log-add', 'shade-store-log-edit', 'shade-store-log-delete']
+const investmentPerms = ['investment-view', 'investment-add', 'investment-edit', 'investment-delete']
+const fixedAssetTypePerms = ['fixed-asset-type-view', 'fixed-asset-type-add', 'fixed-asset-type-edit', 'fixed-asset-type-delete']
+const fixedAssetInvoicePerms = ['fixed-asset-invoice-view', 'fixed-asset-invoice-add', 'fixed-asset-invoice-edit', 'fixed-asset-invoice-delete']
+const fixedAssetListPerms = ['fixed-asset-list-view', 'fixed-asset-list-add', 'fixed-asset-list-edit', 'fixed-asset-list-delete']
+const attendancePerms = ['attendance-type-view', 'attendance-type-add', 'attendance-type-edit', 'attendance-type-delete', 'daily-attendance-view', 'daily-attendance-add', 'daily-attendance-edit', 'daily-attendance-delete']
+const hrPerms = ['employee-view', 'employee-add', 'employee-edit', 'employee-delete', 'designation-view', 'designation-add', 'designation-edit', 'designation-delete', 'salary-advance-view', 'salary-advance-add', 'salary-advance-edit', 'salary-advance-delete', 'salary-monthly-view', 'salary-monthly-add', 'salary-monthly-edit', 'salary-monthly-delete']
+const harvestPerms = ['harvest-view', 'harvest-add', 'harvest-edit', 'harvest-delete']
+const harvestProductSalePerms = ['harvest-product-sale-view', 'harvest-product-sale-add', 'harvest-product-sale-edit', 'harvest-product-sale-delete']
+const medicineReportPerms = ['medicine-report-view', 'medicine-report-add', 'medicine-report-edit', 'medicine-report-delete']
+const feedReportParameterPerms = ['feed-report-parameter-view', 'feed-report-parameter-add', 'feed-report-parameter-edit', 'feed-report-parameter-delete']
+const feedReportCollectionPerms = ['feed-report-collection-view', 'feed-report-collection-add', 'feed-report-collection-edit', 'feed-report-collection-delete']
+const feedReportPerms = ['feed-report-view', 'feed-report-add', 'feed-report-edit', 'feed-report-delete']
+const stockReportPerms = ['stock-report-view', 'stock-report-add', 'stock-report-edit', 'stock-report-delete']
+const batchCostingSheetPerms = ['batch-costing-sheet-view', 'batch-costing-sheet-add', 'batch-costing-sheet-edit', 'batch-costing-sheet-delete']
+const grossProfitPerms = ['gross-profit-view', 'gross-profit-add', 'gross-profit-edit', 'gross-profit-delete']
+const dayBookPerms = ['day-book-view', 'day-book-add', 'day-book-edit', 'day-book-delete']
 
-const purchaseReturnPerms = [
-    'purchase-return-view',
-    'purchase-return-add',
-    'purchase-return-edit',
-    'purchase-return-delete'
-]
-
-const duePaymentPerms = [
-    'due-payment-view',
-    'due-payment-add',
-    'due-payment-edit',
-    'due-payment-delete'
-]
-
-const incomePerms = [
-    'income-view',
-    'income-add',
-    'income-edit',
-    'income-delete'
-]
-
-const incomePaymentPerms = [
-    'income-payment-view',
-    'income-payment-add',
-    'income-payment-edit',
-    'income-payment-delete'
-]
-const expensePerms = [
-    'expense-view',
-    'expense-add',
-    'expense-edit',
-    'expense-delete'
-]
-
-const expensePaymentPerms = [
-    'expense-payment-view',
-    'expense-payment-add',
-    'expense-payment-edit',
-    'expense-payment-delete'
-]
-
-const damagePerms = [
-    'damage-view',
-    'damage-add',
-    'damage-edit',
-    'damage-delete'
-]
-
-const headPerms = [
-    'head-view',
-    'head-add',
-    'head-edit',
-    'head-delete'
-]
-
-const cashAccountPerms = [
-    'cash-account-view',
-    'cash-account-add',
-    'cash-account-edit',
-    'cash-account-delete'
-]
-
-const cashBookPerms = [
-    'cash-book-view',
-    'cash-book-add',
-    'cash-book-edit',
-    'cash-book-delete'
-]
-
-const bankPerms = [
-    'bank-view',
-    'bank-add',
-    'bank-edit',
-    'bank-delete'
-]
-
-const bankAccountPerms = [
-    'bank-account-view',
-    'bank-account-add',
-    'bank-account-edit',
-    'bank-account-delete'
-]
-
-const bankBookPerms = [
-    'bank-book-view',
-    'bank-book-add',
-    'bank-book-edit',
-    'bank-book-delete'
-]
-
-const journalPerms = [
-    'journal-view',
-    'journal-add',
-    'journal-edit',
-    'journal-delete'
-]
-
-const internalTransferPerms = [
-    'internal-transfer-view',
-    'internal-transfer-add',
-    'internal-transfer-edit',
-    'internal-transfer-delete'
-]
-
-const trialBalancePerms = [
-    'trial-balance-view',
-    'trial-balance-add',
-    'trial-balance-edit',
-    'trial-balance-delete'
-]
-
-const cashFlowPerms = [
-    'cash-flow-view',
-    'cash-flow-add',
-    'cash-flow-edit',
-    'cash-flow-delete'
-]
-
-const profitLossPerms = [
-    'profit-loss-statement-view',
-    'profit-loss-statement-add',
-    'profit-loss-statement-edit',
-    'profit-loss-statement-delete'
-]
-
-const balanceSheetPerms = [
-    'balance-sheet-view',
-    'balance-sheet-add',
-    'balance-sheet-edit',
-    'balance-sheet-delete'
-]
-const basicSetupPerms = [
-    'basic-setup-view',
-    'basic-setup-add',
-    'basic-setup-edit',
-    'basic-setup-delete'
-]
-
-const partyTypePerms = [
-    'party-type-view',
-    'party-type-add',
-    'party-type-edit',
-    'party-type-delete'
-]
-
-const partyPerms = [
-    'party-view',
-    'party-add',
-    'party-edit',
-    'party-delete'
-]
-const shadePerms = [
-    'shade-view',
-    'shade-add',
-    'shade-edit',
-    'shade-delete'
-]
-
-const shadeEquipmentPerms = [
-    'shade-equipment-view',
-    'shade-equipment-add',
-    'shade-equipment-edit',
-    'shade-equipment-delete'
-]
-
-const fieldOfficerPerms = [
-    'field-officer-view',
-    'field-officer-add',
-    'field-officer-edit',
-    'field-officer-delete'
-]
-// STORE
-const storePerms = [
-    'store-view',
-    'store-add',
-    'store-edit',
-    'store-delete'
-]
-
-const storeLogPerms = [
-    'store-log-view',
-    'store-log-add',
-    'store-log-edit',
-    'store-log-delete'
-]
-
-const shadeStorePerms = [
-    'shade-store-view',
-    'shade-store-add',
-    'shade-store-edit',
-    'shade-store-delete'
-]
-
-const shadeStoreLogPerms = [
-    'shade-store-log-view',
-    'shade-store-log-add',
-    'shade-store-log-edit',
-    'shade-store-log-delete'
-]
-
-// INVESTMENT
-const investmentPerms = [
-    'investment-view',
-    'investment-add',
-    'investment-edit',
-    'investment-delete'
-]
-
-// FIXED ASSET
-const fixedAssetTypePerms = [
-    'fixed-asset-type-view',
-    'fixed-asset-type-add',
-    'fixed-asset-type-edit',
-    'fixed-asset-type-delete'
-]
-
-const fixedAssetInvoicePerms = [
-    'fixed-asset-invoice-view',
-    'fixed-asset-invoice-add',
-    'fixed-asset-invoice-edit',
-    'fixed-asset-invoice-delete'
-]
-
-const fixedAssetListPerms = [
-    'fixed-asset-list-view',
-    'fixed-asset-list-add',
-    'fixed-asset-list-edit',
-    'fixed-asset-list-delete'
-]
-// ATTENDANCE PERMISSIONS
-const attendancePerms = [
-    'attendance-type-view',
-    'attendance-type-add',
-    'attendance-type-edit',
-    'attendance-type-delete',
-    'daily-attendance-view',
-    'daily-attendance-add',
-    'daily-attendance-edit',
-    'daily-attendance-delete'
-]
-
-// HR PERMISSIONS
-const hrPerms = [
-    'employee-view',
-    'employee-add',
-    'employee-edit',
-    'employee-delete',
-    'designation-view',
-    'designation-add',
-    'designation-edit',
-    'designation-delete',
-    'salary-advance-view',
-    'salary-advance-add',
-    'salary-advance-edit',
-    'salary-advance-delete',
-    'salary-monthly-view',
-    'salary-monthly-add',
-    'salary-monthly-edit',
-    'salary-monthly-delete'
-]
-const harvestPerms = [
-    'harvest-view',
-    'harvest-add',
-    'harvest-edit',
-    'harvest-delete'
-]
-// HARVEST PRODUCT SALE
-const harvestProductSalePerms = [
-    'harvest-product-sale-view',
-    'harvest-product-sale-add',
-    'harvest-product-sale-edit',
-    'harvest-product-sale-delete'
-]
-// MEDICINE REPORT
-const medicineReportPerms = [
-    'medicine-report-view',
-    'medicine-report-add',
-    'medicine-report-edit',
-    'medicine-report-delete'
-]
-
-// FEED REPORT PARAMETER
-const feedReportParameterPerms = [
-    'feed-report-parameter-view',
-    'feed-report-parameter-add',
-    'feed-report-parameter-edit',
-    'feed-report-parameter-delete'
-]
-
-// FEED REPORT COLLECTION
-const feedReportCollectionPerms = [
-    'feed-report-collection-view',
-    'feed-report-collection-add',
-    'feed-report-collection-edit',
-    'feed-report-collection-delete'
-]
-
-// FEED REPORT
-const feedReportPerms = [
-    'feed-report-view',
-    'feed-report-add',
-    'feed-report-edit',
-    'feed-report-delete'
-]
-const stockReportPerms = [
-    'stock-report-view',
-    'stock-report-add',
-    'stock-report-edit',
-    'stock-report-delete'
-]
-
-// BATCH COSTING SHEET
-const batchCostingSheetPerms = [
-    'batch-costing-sheet-view',
-    'batch-costing-sheet-add',
-    'batch-costing-sheet-edit',
-    'batch-costing-sheet-delete'
-]
-
-// GROSS PROFIT
-const grossProfitPerms = [
-    'gross-profit-view',
-    'gross-profit-add',
-    'gross-profit-edit',
-    'gross-profit-delete'
-]
-
-// DAY BOOK
-const dayBookPerms = [
-    'day-book-view',
-    'day-book-add',
-    'day-book-edit',
-    'day-book-delete'
-]
-
-// INDIVIDUAL ACCESS CHECKS
-const canStockReport = stockReportPerms.some(p => can(p))
-const canBatchCostingSheet = batchCostingSheetPerms.some(p => can(p))
-const canGrossProfit = grossProfitPerms.some(p => can(p))
-const canDayBook = dayBookPerms.some(p => can(p))
-
-// FINAL MENU ACCESS FLAG
-const canReportMenu =
-    canStockReport ||
-    canBatchCostingSheet ||
-    canGrossProfit ||
-    canDayBook
-// INDIVIDUAL ACCESS CHECKS
-const canMedicineReport = medicineReportPerms.some(p => can(p))
-const canFeedReportParameter = feedReportParameterPerms.some(p => can(p))
-const canFeedReportCollection = feedReportCollectionPerms.some(p => can(p))
-const canFeedReport = feedReportPerms.some(p => can(p))
-
-// FINAL MENU ACCESS FLAG
-const canDailyReportMenu =
-    canMedicineReport ||
-    canFeedReportParameter ||
-    canFeedReportCollection ||
-    canFeedReport
-
-
-// INDIVIDUAL ACCESS CHECKS
-const canHarvest = harvestPerms.some(p => can(p))
-const canHarvestProductSale = harvestProductSalePerms.some(p => can(p))
-// FINAL MENU ACCESS FLAG
-const canHarvestMenu = canHarvest || canHarvestProductSale
-const canSeeLoan = loanPerms.some(p => can(p))
-const canSeeLoanPayment = loanPaymentPerms.some(p => can(p))
-const canSaleInvoice = saleInvoicePerms.some(p => can(p))
-const canSaleReturn = saleReturnPerms.some(p => can(p))
-const canDueCollection = dueCollectionPerms.some(p => can(p))
+// Permission checks
+const canSeeLoan = hasAnyPermission(loanPerms)
+const canSeeLoanPayment = hasAnyPermission(loanPaymentPerms)
+const canSaleInvoice = hasAnyPermission(saleInvoicePerms)
+const canSaleReturn = hasAnyPermission(saleReturnPerms)
+const canDueCollection = hasAnyPermission(dueCollectionPerms)
 const canSaleMenu = canSaleInvoice || canSaleReturn || canDueCollection
-const canPurchaseInvoice = purchaseInvoicePerms.some(p => can(p))
-const canPurchaseReturn = purchaseReturnPerms.some(p => can(p))
-const canDuePayment = duePaymentPerms.some(p => can(p))
+const canPurchaseInvoice = hasAnyPermission(purchaseInvoicePerms)
+const canPurchaseReturn = hasAnyPermission(purchaseReturnPerms)
+const canDuePayment = hasAnyPermission(duePaymentPerms)
 const canPurchaseMenu = canPurchaseInvoice || canPurchaseReturn || canDuePayment
-const canIncomeVoucher = incomePerms.some(p => can(p))
-const canIncomeCollection = incomePaymentPerms.some(p => can(p))
+const canIncomeVoucher = hasAnyPermission(incomePerms)
+const canIncomeCollection = hasAnyPermission(incomePaymentPerms)
 const canIncomeMenu = canIncomeVoucher || canIncomeCollection
-const canExpenseVoucher = expensePerms.some(p => can(p))
-const canExpensePayment = expensePaymentPerms.some(p => can(p))
+const canExpenseVoucher = hasAnyPermission(expensePerms)
+const canExpensePayment = hasAnyPermission(expensePaymentPerms)
 const canExpenseReport = can('expense-view')
 const canExpenseMenu = canExpenseVoucher || canExpensePayment || canExpenseReport
-const canDamage = damagePerms.some(p => can(p))
-const canHead = headPerms.some(p => can(p))
-const canCashAccount = cashAccountPerms.some(p => can(p))
-const canCashBook = cashBookPerms.some(p => can(p))
-const canBank = bankPerms.some(p => can(p))
-const canBankAccount = bankAccountPerms.some(p => can(p))
-const canBankBook = bankBookPerms.some(p => can(p))
-const canJournal = journalPerms.some(p => can(p))
-const canInternalTransfer = internalTransferPerms.some(p => can(p))
-const canTrialBalance = trialBalancePerms.some(p => can(p))
-const canCashFlow = cashFlowPerms.some(p => can(p))
-const canProfitLoss = profitLossPerms.some(p => can(p))
-const canBalanceSheet = balanceSheetPerms.some(p => can(p))
-
-// FINAL ACCOUNT MENU VISIBILITY
-const canAccountMenu =
-    canHead ||
-    canCashAccount ||
-    canCashBook ||
-    canBank ||
-    canBankAccount ||
-    canBankBook ||
-    canJournal ||
-    canInternalTransfer ||
-    canTrialBalance ||
-    canCashFlow ||
-    canProfitLoss ||
-    canBalanceSheet
-
-const canBasicSetup = basicSetupPerms.some(p => can(p))
-const canPartyType = partyTypePerms.some(p => can(p))
-const canParty = partyPerms.some(p => can(p))
-const canPartyMenu = canPartyType || canParty;
-// INDIVIDUAL ACCESS
-const canShade = shadePerms.some(p => can(p))
-const canShadeEquipment = shadeEquipmentPerms.some(p => can(p))
-const canFieldOfficer = fieldOfficerPerms.some(p => can(p))
-// FINAL MENU TO SHOW SHADE BLOCK
+const canDamage = hasAnyPermission(damagePerms)
+const canHead = hasAnyPermission(headPerms)
+const canCashAccount = hasAnyPermission(cashAccountPerms)
+const canCashBook = hasAnyPermission(cashBookPerms)
+const canBank = hasAnyPermission(bankPerms)
+const canBankAccount = hasAnyPermission(bankAccountPerms)
+const canBankBook = hasAnyPermission(bankBookPerms)
+const canJournal = hasAnyPermission(journalPerms)
+const canInternalTransfer = hasAnyPermission(internalTransferPerms)
+const canTrialBalance = hasAnyPermission(trialBalancePerms)
+const canCashFlow = hasAnyPermission(cashFlowPerms)
+const canProfitLoss = hasAnyPermission(profitLossPerms)
+const canBalanceSheet = hasAnyPermission(balanceSheetPerms)
+const canBasicSetup = hasAnyPermission(basicSetupPerms)
+const canPartyType = hasAnyPermission(partyTypePerms)
+const canParty = hasAnyPermission(partyPerms)
+const canPartyMenu = canPartyType || canParty
+const canShade = hasAnyPermission(shadePerms)
+const canShadeEquipment = hasAnyPermission(shadeEquipmentPerms)
+const canFieldOfficer = hasAnyPermission(fieldOfficerPerms)
 const canShadeMenu = canShade || canShadeEquipment || canFieldOfficer
-const canHrMenu = hrPerms.some(p => can(p))
-const canAttendanceMenu = attendancePerms.some(p => can(p))
-// INDIVIDUAL ACCESS CHECKS
-const canStore = storePerms.some(p => can(p))
-const canStoreLog = storeLogPerms.some(p => can(p))
-const canShadeStore = shadeStorePerms.some(p => can(p))
-const canShadeStoreLog = shadeStoreLogPerms.some(p => can(p))
-const canInvestment = investmentPerms.some(p => can(p))
-const canFixedAssetType = fixedAssetTypePerms.some(p => can(p))
-const canFixedAssetInvoice = fixedAssetInvoicePerms.some(p => can(p))
-const canFixedAssetList = fixedAssetListPerms.some(p => can(p))
-// FINAL MENU ACCESS FLAGS
+const canHrMenu = hasAnyPermission(hrPerms)
+const canAttendanceMenu = hasAnyPermission(attendancePerms)
+const canStore = hasAnyPermission(storePerms)
+const canStoreLog = hasAnyPermission(storeLogPerms)
+const canShadeStore = hasAnyPermission(shadeStorePerms)
+const canShadeStoreLog = hasAnyPermission(shadeStoreLogPerms)
+const canInvestment = hasAnyPermission(investmentPerms)
+const canFixedAssetType = hasAnyPermission(fixedAssetTypePerms)
+const canFixedAssetInvoice = hasAnyPermission(fixedAssetInvoicePerms)
+const canFixedAssetList = hasAnyPermission(fixedAssetListPerms)
 const canStoreMenu = canStore || canStoreLog || canShadeStore || canShadeStoreLog
 const canInvestmentMenu = canInvestment
 const canFixedAssetMenu = canFixedAssetType || canFixedAssetInvoice || canFixedAssetList
+const canHarvest = hasAnyPermission(harvestPerms)
+const canHarvestProductSale = hasAnyPermission(harvestProductSalePerms)
+const canHarvestMenu = canHarvest || canHarvestProductSale
+const canMedicineReport = hasAnyPermission(medicineReportPerms)
+const canFeedReportParameter = hasAnyPermission(feedReportParameterPerms)
+const canFeedReportCollection = hasAnyPermission(feedReportCollectionPerms)
+const canFeedReport = hasAnyPermission(feedReportPerms)
+const canDailyReportMenu = canMedicineReport || canFeedReportParameter || canFeedReportCollection || canFeedReport
+const canStockReport = hasAnyPermission(stockReportPerms)
+const canBatchCostingSheet = hasAnyPermission(batchCostingSheetPerms)
+const canGrossProfit = hasAnyPermission(grossProfitPerms)
+const canDayBook = hasAnyPermission(dayBookPerms)
+const canReportMenu = canStockReport || canBatchCostingSheet || canGrossProfit || canDayBook
 
-// helper to check if current URL matches path
+// FINAL ACCOUNT MENU VISIBILITY
+const canAccountMenu = canHead || canCashAccount || canCashBook || canBank || canBankAccount || canBankBook || canJournal || canInternalTransfer || canTrialBalance || canCashFlow || canProfitLoss || canBalanceSheet
+
+// Helper to check if current URL matches path
 const isActive = (path) => page.url.startsWith(path)
 
-// Purchase
-const isPurchaseOpen = computed(() =>
-    isActive('/purchase_invoices') ||
-    isActive('/purchase-returns') ||
-    isActive('/due-payment')
-)
-
-// Sale
-const isSaleOpen = computed(() =>
-    isActive('/sale_invoices') ||
-    isActive('/sale-returns') ||
-    isActive('/due-collection')
-)
-
-// Basic Setup
-const isBasicSetupOpen = computed(() =>
-    isActive('/currency') ||
-    isActive('/dateformats') ||
-    isActive('/languages') ||
-    isActive('/timezones') ||
-    isActive('/company-setup') ||
-    isActive('/batches') ||
-    isActive('/manufacturers') ||
-    isActive('/units') ||
-    isActive('/product-category') ||
-    isActive('/products') ||
-    isActive('/brands')
-)
-
-// Party
-const isPartyOpen = computed(() =>
-    isActive('/party-types') ||
-    isActive('/parties') ||
-    isActive('/party-ledger')
-)
-
-// Income
-const isIncomeOpen = computed(() =>
-    isActive('/income-vouchers') ||
-    isActive('/income-collection')
-)
-
-// Expense
-const isExpenseOpen = computed(() =>
-    isActive('/expense-voucher') ||
-    isActive('/expense-payment') ||
-    isActive('/expense-report')
-)
-
-// Damage
-const isDamageOpen = computed(() =>
-    isActive('/damage')
-)
-
-// Settings
-const isSettingsOpen = computed(() =>
-    isActive('/roles') ||
-    isActive('/role-permissions') ||
-    isActive('/modules') ||
-    isActive('/print-setup')
-)
-
-// Account
-const isAccountOpen = computed(() =>
-    isActive('/ac-heads') ||
-    isActive('/ac-cash-account') ||
-    isActive('/ac-cash-book') ||
-    isActive('/banks') ||
-    isActive('/bank-accounts') ||
-    isActive('/bank-books') ||
-    isActive('/transaction') ||
-    isActive('/journal') ||
-    isActive('/trial') ||
-    isActive('/cash-flow') ||
-    isActive('/profit-loss-statement') ||
-    isActive('/balance-sheet')
-)
-
-// Shade
-const isShadeOpen = computed(() =>
-    isActive('/shades') ||
-    isActive('/shade-equipments') ||
-    isActive('/field_officers')
-)
-
-// HR
-const isHrOpen = computed(() =>
-    isActive('/hr/employees') ||
-    isActive('/designations') ||
-    isActive('/salary_setup/pay_advance') ||
-    isActive('/salary_setup/monthly') ||
-    isActive('/transportation-cost-setup')
-)
-
-// Attendance
-const isAttendanceOpen = computed(() =>
-    isActive('/attendence-types') ||
-    isActive('/employee-daily-attendences')
-)
-
-// Store
-const isStoreOpen = computed(() =>
-    isActive('/stores') ||
-    isActive('/store-logs') ||
-    isActive('/shade-store') ||
-    isActive('/shade-store-log')
-)
-
-// Investment
-const isInvestmentOpen = computed(() =>
-    isActive('/investments')
-)
-
-// Fixed Asset
-const isFixedAssetOpen = computed(() =>
-    isActive('/fixed-asset-types') ||
-    isActive('/fixed-assets') ||
-    isActive('/fixed-asset-list')
-)
-
-// Loan
-const isLoanOpen = computed(() =>
-    isActive('/loans') ||
-    isActive('/loan-payments')
-)
-
-// Daily Report
-const isDailyReportOpen = computed(() =>
-    isActive('/medicine-reports') ||
-    isActive('/feed-report-parameters') ||
-    isActive('/feed-reports') ||
-    isActive('/feed-combine-reports')
-)
-
-// Report
-const isReportOpen = computed(() =>
-    isActive('/stock-reports') ||
-    isActive('/batch-costing-sheet') ||
-    isActive('/gross-profit') ||
-    isActive('/day-book') ||
-    isActive('/cbf-report') ||
-    isActive('/custom-report')
-)
-
-// Harvest
-const isHarvestOpen = computed(() =>
-    isActive('/egg-collections') ||
-    isActive('/egg-sales')
-)
+// Menu open states
+const isPurchaseOpen = computed(() => isActive('/purchase_invoices') || isActive('/purchase-returns') || isActive('/due-payment'))
+const isSaleOpen = computed(() => isActive('/sale_invoices') || isActive('/sale-returns') || isActive('/due-collection'))
+const isBasicSetupOpen = computed(() => isActive('/currency') || isActive('/dateformats') || isActive('/languages') || isActive('/timezones') || isActive('/company-setup') || isActive('/batches') || isActive('/manufacturers') || isActive('/units') || isActive('/product-category') || isActive('/products') || isActive('/brands'))
+const isPartyOpen = computed(() => isActive('/party-types') || isActive('/parties') || isActive('/party-ledger'))
+const isIncomeOpen = computed(() => isActive('/income-vouchers') || isActive('/income-collection'))
+const isExpenseOpen = computed(() => isActive('/expense-voucher') || isActive('/expense-payment') || isActive('/expense-report'))
+const isDamageOpen = computed(() => isActive('/damage'))
+const isSettingsOpen = computed(() => isActive('/roles') || isActive('/role-permissions') || isActive('/modules') || isActive('/print-setup'))
+const isAccountOpen = computed(() => isActive('/ac-heads') || isActive('/ac-cash-account') || isActive('/ac-cash-book') || isActive('/banks') || isActive('/bank-accounts') || isActive('/bank-books') || isActive('/transaction') || isActive('/journal') || isActive('/trial') || isActive('/cash-flow') || isActive('/profit-loss-statement') || isActive('/balance-sheet'))
+const isShadeOpen = computed(() => isActive('/shades') || isActive('/shade-equipments') || isActive('/field_officers'))
+const isHrOpen = computed(() => isActive('/hr/employees') || isActive('/designations') || isActive('/salary_setup/pay_advance') || isActive('/salary_setup/monthly') || isActive('/transportation-cost-setup'))
+const isAttendanceOpen = computed(() => isActive('/attendence-types') || isActive('/employee-daily-attendences'))
+const isStoreOpen = computed(() => isActive('/stores') || isActive('/store-logs') || isActive('/shade-store') || isActive('/shade-store-log'))
+const isInvestmentOpen = computed(() => isActive('/investments'))
+const isFixedAssetOpen = computed(() => isActive('/fixed-asset-types') || isActive('/fixed-assets') || isActive('/fixed-asset-list'))
+const isLoanOpen = computed(() => isActive('/loans') || isActive('/loan-payments'))
+const isDailyReportOpen = computed(() => isActive('/medicine-reports') || isActive('/feed-report-parameters') || isActive('/feed-reports') || isActive('/feed-combine-reports'))
+const isReportOpen = computed(() => isActive('/stock-reports') || isActive('/batch-costing-sheet') || isActive('/gross-profit') || isActive('/day-book') || isActive('/cbf-report') || isActive('/custom-report'))
+const isHarvestOpen = computed(() => isActive('/egg-collections') || isActive('/egg-sales'))
 
 const { locale } = useI18n();
 
@@ -2091,11 +1143,10 @@ function toggleFullscreen() {
 </script>
 
 <style scoped>
+/* Your existing styles remain the same */
 .app-header {
-    /*flex-shrink: 0;*/
     position: sticky;
     top: 0;
-    /*z-index: 50;*/
 }
 
 .overbody {
@@ -2104,8 +1155,6 @@ function toggleFullscreen() {
     scrollbar-width: thin;
     scrollbar-color: #a0aec0 #f1f1f1;
 }
-
-
 
 .overbody::-webkit-scrollbar {
     width: 8px;
@@ -2126,6 +1175,110 @@ function toggleFullscreen() {
     background-color: #718096;
 }
 
+.dark .overbody::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+.dark .overbody::-webkit-scrollbar-thumb {
+    background-color: #475569;
+}
+
+.dark .overbody::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+}
+
+@media print {
+    .overbody {
+        overflow: visible !important;
+        max-height: auto !important;
+    }
+
+    .overbody::-webkit-scrollbar {
+        display: none !important;
+    }
+}
+
+.main-menu-background {
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    list-style: none;
+}
+
+@media print {
+
+    .no-print,
+    .no-print * {
+        display: none !important;
+    }
+
+    .app-header,
+    .app-sidebar,
+    .footer {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .content {
+        margin-top: 0px !important;
+    }
+}
+
+.main-sidebar {
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.main-sidebar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Debug panel styles */
+.debug-panel {
+    font-family: monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+.app-header {
+    /*flex-shrink: 0;*/
+    position: sticky;
+    top: 0;
+    /*z-index: 50;*/
+}
+
+.overbody {
+    overflow-y: auto;
+    max-height: calc(100vh);
+    scrollbar-width: thin;
+    scrollbar-color: #a0aec0 #f1f1f1;
+}
+
+.overbody::-webkit-scrollbar {
+    width: 8px;
+}
+
+.overbody::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.overbody::-webkit-scrollbar-thumb {
+    background-color: #a0aec0;
+    border-radius: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.overbody::-webkit-scrollbar-thumb:hover {
+    background-color: #718096;
+}
 
 .dark .overbody::-webkit-scrollbar-track {
     background: #1e293b;
@@ -2205,8 +1358,6 @@ function toggleFullscreen() {
     /* Chrome, Safari, Opera */
 }
 
-
-
 :is(.dark) {
 
     :deep(.multiselect__input),
@@ -2219,5 +1370,318 @@ function toggleFullscreen() {
         height: 40px;
         border-radius: 0rem;
     }
+}
+
+/* Profile picture specific styles */
+.header-element img.rounded-full {
+    object-fit: cover;
+    transition: transform 0.2s ease-in-out;
+}
+
+.header-element img.rounded-full:hover {
+    transform: scale(1.05);
+}
+
+/* Ensure proper image loading */
+.header-element img {
+    background-color: #f3f4f6;
+    /* Light gray background while loading */
+}
+
+.dark .header-element img {
+    background-color: #374151;
+    /* Dark gray background while loading in dark mode */
+}
+
+/* Loading state for profile picture */
+.header-element img:not([src]),
+.header-element img[src=""],
+.header-element img[src*="undefined"] {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+.dark .header-element img:not([src]),
+.dark .header-element img[src=""],
+.dark .header-element img[src*="undefined"] {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Dropdown menu styling */
+.ti-dropdown-item {
+    transition: all 0.2s ease-in-out;
+}
+
+.ti-dropdown-item:hover {
+    background-color: #f8fafc;
+    transform: translateX(2px);
+}
+
+.dark .ti-dropdown-item:hover {
+    background-color: #1e293b;
+}
+
+/* Sidebar menu animations */
+.slide-menu {
+    transition: max-height 0.3s ease-in-out;
+    overflow: hidden;
+}
+
+.slide-menu.child1 {
+    max-height: 0;
+}
+
+.slide.has-sub.open .slide-menu.child1 {
+    max-height: 1000px;
+}
+
+/* Side menu item hover effects */
+.side-menu__item {
+    transition: all 0.2s ease-in-out;
+    position: relative;
+}
+
+.side-menu__item:hover {
+    background-color: rgba(59, 130, 246, 0.05);
+    border-radius: 0.375rem;
+}
+
+.side-menu__item.active {
+    background-color: rgba(59, 130, 246, 0.1);
+    border-radius: 0.375rem;
+    font-weight: 600;
+}
+
+.side-menu__item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: #3b82f6;
+    border-radius: 0 2px 2px 0;
+}
+
+.dark .side-menu__item:hover {
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+.dark .side-menu__item.active {
+    background-color: rgba(59, 130, 246, 0.15);
+}
+
+/* Header theme toggle animation */
+.header-theme-mode a {
+    transition: all 0.3s ease-in-out;
+}
+
+.header-theme-mode a:hover {
+    transform: rotate(12deg);
+}
+
+/* Fullscreen button animation */
+.header-fullscreen a {
+    transition: all 0.3s ease-in-out;
+}
+
+.header-fullscreen a:hover {
+    transform: scale(1.1);
+}
+
+/* Language dropdown flag animation */
+#dropdown-flag img {
+    transition: transform 0.3s ease-in-out;
+}
+
+#dropdown-flag:hover img {
+    transform: scale(1.1);
+}
+
+/* Main content area responsiveness */
+.main-content {
+    min-height: calc(100vh - 120px);
+    /* Adjust based on header and footer height */
+}
+
+/* Footer styling */
+.footer {
+    border-top: 1px solid #e5e7eb;
+}
+
+.dark .footer {
+    border-top: 1px solid #374151;
+    background-color: #1f2937;
+}
+
+/* Print optimizations */
+@media print {
+    .main-content {
+        min-height: auto;
+    }
+
+    /* Ensure good print contrast */
+    * {
+        color: #000 !important;
+        background: #fff !important;
+    }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .header-content-right {
+        gap: 0.5rem;
+    }
+
+    .header-element {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .dropdown-profile {
+        display: none !important;
+    }
+
+    .main-sidebar-header .desktop-logo:last-child {
+        display: none;
+    }
+}
+
+/* Dark mode transitions */
+.dark * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Focus states for accessibility */
+.header-element button:focus-visible,
+.side-menu__item:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+}
+
+/* Loading skeleton for initial page load */
+.skeleton-loading {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 0.375rem;
+}
+
+.dark .skeleton-loading {
+    background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+/* Custom scrollbar for webkit browsers */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .side-menu__item.active {
+        background-color: rgba(0, 0, 0, 0.1);
+        border: 1px solid #000;
+    }
+
+    .dark .side-menu__item.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid #fff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .side-menu__item {
+        padding: 0.75rem 1rem;
+        /* Larger touch targets */
+    }
+
+    .header-element button {
+        min-height: 44px;
+        /* Minimum touch target size */
+        min-width: 44px;
+    }
+
+    .ti-dropdown-item {
+        padding: 0.875rem 1rem;
+        /* Larger touch targets for dropdown */
+    }
+}
+
+/* High DPI screen optimizations */
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+    .header-logo img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* RTL language support */
+[dir="rtl"] .side-menu__item.active::before {
+    left: auto;
+    right: 0;
+    border-radius: 2px 0 0 2px;
+}
+
+[dir="rtl"] .slide-left,
+[dir="rtl"] .slide-right {
+    transform: rotate(180deg);
 }
 </style>

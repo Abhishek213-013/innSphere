@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,42 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            'h-captcha-response' => ['required', 'string'],
         ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'h-captcha-response.required' => 'Please complete the hCaptcha verification.',
+        ];
+    }
+
+    /**
+     * Validate hCaptcha response.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function validateHcaptcha(): void
+    {
+        $response = Http::asForm()->post('https://hcaptcha.com/siteverify', [
+            'secret' => config('services.hcaptcha.secret'),
+            'response' => $this->input('h-captcha-response'),
+            'remoteip' => $this->ip(),
+        ]);
+
+        $data = $response->json();
+
+        if (!$response->successful() || !($data['success'] ?? false)) {
+            throw ValidationException::withMessages([
+                'h-captcha-response' => 'hCaptcha verification failed. Please try again.',
+            ]);
+        }
     }
 
     /**
@@ -40,6 +76,9 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+        
+        // Validate hCaptcha first
+        $this->validateHcaptcha();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

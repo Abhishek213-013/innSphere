@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Traits\ConnectionSetup;
-
-
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -35,6 +34,8 @@ class User extends Authenticatable
         return $this->belongsToMany(Branch::class, 'branch_user', 'user_id', 'branch_id');
     }
 
+
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -57,4 +58,34 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get the user's profile photo URL.
+     */
+    public function getPhotoUrlAttribute()
+    {
+        if ($this->photo) {
+            $filename = basename($this->photo);
+            return route('profile.photo', ['filename' => $filename]);
+        }
+        
+        return $this->defaultPhotoUrl();
+    }
+
+    /**
+     * Get the default profile photo URL if no photo is uploaded.
+     */
+    protected function defaultPhotoUrl()
+    {
+        $name = trim(collect(explode(' ', $this->name))->map(function ($segment) {
+            return mb_substr($segment, 0, 1);
+        })->join(' '));
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($name).'&color=7F9CF5&background=EBF4FF';
+    }
+
+    /**
+     * Append the photo URL to the model
+     */
+    protected $appends = ['photo_url'];
 }

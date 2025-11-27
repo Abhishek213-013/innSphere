@@ -39,8 +39,8 @@
       <div class="box-body">
         <div class="text-gray-700 dark:text-gray-300">
           <strong>Company Info:</strong><br>
-          Name: {{ company.name }}<br>
-          Opening Date: {{ company.opening_date ?? 'N/A' }}
+          Name: {{ company?.name ?? 'N/A' }}<br>
+          Opening Date: {{ company?.opening_date ?? 'N/A' }}
         </div>
       </div>
     </div>
@@ -55,14 +55,17 @@ import Swal from 'sweetalert2'
 import axios from 'axios'
 
 const props = defineProps({
-  company: Object,
+  company: {
+    type: Object,
+    default: null // Explicitly allow null
+  }
 })
 
 const isCreating = ref(false)
 
 const handleCreate = async () => {
-  // 1️⃣ Check if company opening_date exists
-  if (!props.company || !props.company.opening_date) {
+  // Enhanced null check
+  if (!props.company?.opening_date) {
     Swal.fire({
       icon: 'warning',
       title: 'Opening Date Missing',
@@ -71,7 +74,6 @@ const handleCreate = async () => {
     return
   }
 
-  // 2️⃣ Disable button
   isCreating.value = true
 
   try {
